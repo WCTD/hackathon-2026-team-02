@@ -1,0 +1,66 @@
+<!DOCTYPE>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Wasteless | Innovating School Cafeterias</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    
+
+</head>
+
+<body>
+    <header class="topbar">
+        <h1>Wasteless</h1>
+        <p>Slogan Placeholder</p>
+    </header>
+
+    <main>
+        <section class="introduction">
+            <p>MANAGING SCHOOL FOOD WASTE</p>
+            <h1>Make every meal count.</h1>
+            <p>Make smarter food-preparation decisions, track and reduce leftovers, and understand your school's demand.</p>
+        </section>
+
+        <section class="statistics">
+            <article class="card">
+                <h3>Meals prepared</h3>
+                <p id="preparedStat">0</p>
+            </article>
+            <article class="card">
+                <h3>Meals left over</h3>
+                <p id="leftoverStat">0</p>
+            </article>
+            <article class="card">
+                <h3>Waste rate</h3>
+                <p id="WasteStat">0%</p>
+            </article>
+        </section>        
+
+        <section class="card tracker">
+            <h2>Daily waste tracker</h2>
+            <p>Please enter today's cafeteria numbers to calculate your school's leftover rate.</p>
+
+            <form id="wasteForm">
+                <label for="prepared">Meals prepared</label>
+                <input id="prepared" type="number" min="1" required placeholder="Example: 500">
+                
+                <label for="leftover">Meals left over</label>
+                <input id="leftover" type="number" min="0" required placeholder="Example: 45">
+
+                <button type="submit">Calculate waste</button>
+            </form>
+
+            <p id="result" aria-live="polite">Your results will appear hear.</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Wasteless - Helping schools make smarter food decisions.</p>
+    </footer>
+
+</body>
+
+</html>
