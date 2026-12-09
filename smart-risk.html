@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Risk Alert | Wasteless</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <a href="index.html" class="brand-link"><h1>Wasteless</h1></a>
+            <p class="slogan">Smart Risk Alert</p>
+        </div>
+        <nav class="tabs" aria-label="Main navigation">
+            <a class="tab dashboard" href="index.html"><span>📊</span> Dashboard</a>
+            <a class="tab demand-forecast" href="forecast.html"><span>💵</span> Demand Forecast</a>
+            <a class="tab smart-risk-alert" href="smart-risk.html"><span>⚠️</span> Smart Risk Alert</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="introduction">
+            <p>DAILY DEMAND MONITOR</p>
+            <h1>Spot unusual food demand changes.</h1>
+            <p>Compare today's demand with yesterday's demand and account for Friday attendance events.</p>
+        </section>
+
+        <section class="card risk-form-card">
+            <h2>Log a risk check</h2>
+            <form id="riskForm">
+                <label for="riskDate">Date</label>
+                <input id="riskDate" type="date" required>
+
+                <label for="riskMeal">Menu item</label>
+                <input id="riskMeal" type="text" required placeholder="Example: Pizza">
+
+                <label for="yesterdayDemand">Yesterday's demand</label>
+                <input id="yesterdayDemand" type="number" min="1" required placeholder="Example: 420">
+
+                <label for="todayDemand">Today's demand</label>
+                <input id="todayDemand" type="number" min="0" required placeholder="Example: 360">
+
+                <label for="isFriday"><input id="isFriday" type="checkbox"> Friday / school event</label>
+
+                <label for="absencePercent">Expected absent students (%)</label>
+                <input id="absencePercent" type="number" min="0" max="100" value="0" required>
+
+                <button type="submit">Check demand risk</button>
+            </form>
+        </section>
+
+        <section id="riskList" class="card risk-list" aria-live="polite">
+            <h2>Recent alerts</h2>
+            <p>Your new alerts will appear here.</p>
+        </section>
+    </main>
+
+    <div id="riskModal" class="risk-modal" role="dialog" aria-modal="true" aria-labelledby="riskModalTitle" hidden>
+        <div class="risk-modal-backdrop"></div>
+        <div class="risk-modal-panel">
+            <button id="closeRiskModal" class="risk-modal-close" type="button" aria-label="Close alert">&times;</button>
+            <p id="riskModalLevel" class="risk-modal-level">Demand alert</p>
+            <h2 id="riskModalTitle">Menu item demand changed</h2>
+            <p id="riskModalMessage"></p>
+            <div id="riskModalDetails" class="risk-modal-details"></div>
+            <button id="dismissRiskModal" type="button">Dismiss alert</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Wasteless - Helping schools make smarter food decisions.</p>
+    </footer>
+</body>
+</html>

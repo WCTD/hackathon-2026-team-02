@@ -1,41 +1,305 @@
-
-
 const form = document.getElementById("wasteForm");
 
+if (form) {
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
 
-form.addEventListener("submit", function(event) {
-  event.preventDefault();
+    const preparedInput = document.getElementById("prepared");
+    const leftoverInput = document.getElementById("leftover");
+    const prepared = Number(preparedInput.value);
+    const leftover = Number(leftoverInput.value);
+    const result = document.getElementById("result");
 
+    const isValid =
+      preparedInput.value !== "" &&
+      leftoverInput.value !== "" &&
+      Number.isInteger(prepared) &&
+      Number.isInteger(leftover) &&
+      prepared > 0 &&
+      leftover >= 0 &&
+      leftover <= prepared;
 
-  const prepared = Number(document.getElementById("prepared").value);
-  const leftover = Number(document.getElementById("leftover").value);
-  const result = document.getElementById("result");
+    if (!isValid) {
+      result.textContent = "Please enter valid whole numbers. Leftovers cannot exceed meals prepared.";
+      return;
+    }
 
+    // Waste rate = (meals left over / meals prepared) × 100
+    const wasteRate = (leftover / prepared) * 100;
+    const used = prepared - leftover;
 
-  if (
-    !Number.isInteger(prepared) ||
-    !Number.isInteger(leftover) ||
-    prepared <= 0 ||
-    leftover < 0 ||
-    leftover > prepared
-  ) {
-    result.textContent = "Please enter valid numbers. Leftovers cannot exceed meals prepared.";
-    return;
+    document.getElementById("preparedStat").textContent = prepared;
+    document.getElementById("leftoverStat").textContent = leftover;
+    document.getElementById("wasteStat").textContent = wasteRate.toFixed(1) + "%";
+
+    result.textContent =
+      `${used} meals were used and ${leftover} were left over. ` +
+      `Your waste rate is ${wasteRate.toFixed(1)}%.`;
+  });
+}
+
+const forecastForm = document.getElementById("forecastForm");
+
+if (forecastForm) {
+  const dateInput = document.getElementById("forecastDate");
+  const menuItems = document.getElementById("menuItems");
+  const addMenuItemButton = document.getElementById("addMenuItem");
+
+  if (dateInput) {
+    const today = new Date();
+    const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+      .toISOString()
+      .split("T")[0];
+    dateInput.value = localDate;
   }
 
+  let menuItemCount = 1;
 
-  const wasteRate = (leftover / prepared) * 100;
-  const used = prepared - leftover;
+  addMenuItemButton.addEventListener("click", function () {
+    menuItemCount += 1;
 
+    const fieldset = document.createElement("fieldset");
+    fieldset.className = "menu-item-input";
 
-  document.getElementById("preparedStat").textContent = prepared;
-  document.getElementById("leftoverStat").textContent = leftover;
-  document.getElementById("wasteStat").textContent = wasteRate.toFixed(1) + "%";
+    const legend = document.createElement("legend");
+    legend.textContent = `Menu item ${menuItemCount}`;
 
+    const mealLabel = document.createElement("label");
+    mealLabel.htmlFor = `mealName${menuItemCount}`;
+    mealLabel.textContent = "Meal or menu item";
 
-  result.textContent =
-    `${used} meals were used. ${leftover} were left over. ` +
-    `Your leftover rate was ${wasteRate.toFixed(1)}%.`;
+    const mealInput = document.createElement("input");
+    mealInput.id = `mealName${menuItemCount}`;
+    mealInput.className = "meal-name";
+    mealInput.type = "text";
+    mealInput.required = true;
+    mealInput.placeholder = "Example: Chicken sandwich";
+
+    const demandLabel = document.createElement("label");
+    demandLabel.htmlFor = `pastDemand${menuItemCount}`;
+    demandLabel.textContent = "Past daily demand";
+
+    const demandInput = document.createElement("input");
+    demandInput.id = `pastDemand${menuItemCount}`;
+    demandInput.className = "past-demand";
+    demandInput.type = "text";
+    demandInput.required = true;
+    demandInput.placeholder = "Example: 180, 195, 210, 205";
+
+    const help = document.createElement("small");
+    help.textContent = "Enter 3–7 values from oldest to newest.";
+
+    fieldset.append(legend, mealLabel, mealInput, demandLabel, demandInput, help);
+    menuItems.appendChild(fieldset);
+  });
+
+  forecastForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const forecastDate = dateInput.value;
+    const expectedStudents = Number(document.getElementById("expectedStudents").value);
+    const forecastContainer = document.getElementById("forecast-container");
+
+    if (!forecastDate || !Number.isInteger(expectedStudents) || expectedStudents < 1) {
+      forecastContainer.innerHTML = '<p class="forecast-error">Enter a forecast date and valid expected student count.</p>';
+      return;
+    }
+
+    const dateLabel = new Date(`${forecastDate}T12:00:00`).toLocaleDateString(undefined, {
+      weekday: "long",
+      month: "short",
+      day: "numeric"
+    });
+
+    const predictions = [];
+
+    menuItems.querySelectorAll(".menu-item-input").forEach((fieldset) => {
+      const mealName = fieldset.querySelector(".meal-name").value.trim();
+      const demandText = fieldset.querySelector(".past-demand").value;
+      const pastDemand = demandText
+        .split(",")
+        .map((value) => Number(value.trim()))
+        .filter((value) => Number.isInteger(value) && value >= 0);
+
+      if (!mealName || pastDemand.length < 3 || pastDemand.length > 7) {
+        return;
+      }
+
+      const weights = pastDemand.map((_, index) => index + 1);
+      const weightTotal = weights.reduce((sum, weight) => sum + weight, 0);
+      const weightedAverage = pastDemand.reduce(
+        (sum, demand, index) => sum + demand * weights[index],
+        0
+      ) / weightTotal;
+
+      const predictedDemand = Math.min(expectedStudents, Math.max(0, Math.round(weightedAverage)));
+      const recommendedPrepared = Math.min(expectedStudents, Math.ceil(predictedDemand * 1.05));
+      const average = pastDemand.reduce((sum, demand) => sum + demand, 0) / pastDemand.length;
+
+      predictions.push({ mealName, predictedDemand, recommendedPrepared, average, pastDemand });
+    });
+
+    if (predictions.length === 0) {
+      forecastContainer.innerHTML = '<p class="forecast-error">Enter at least one menu item with 3–7 past demand values.</p>';
+      return;
+    }
+
+    forecastContainer.replaceChildren();
+
+    predictions.forEach((prediction) => {
+      const section = document.createElement("section");
+      section.className = "forecast-item";
+
+      const date = document.createElement("p");
+      date.className = "forecast-date";
+      date.textContent = dateLabel;
+
+      const title = document.createElement("h3");
+      title.textContent = prediction.mealName;
+
+      const metrics = document.createElement("div");
+      metrics.className = "forecast-metrics";
+
+      const metricData = [
+        ["Past demand values", prediction.pastDemand.join(", ")],
+        ["Predicted demand", prediction.predictedDemand],
+        ["Recommended prepared", prediction.recommendedPrepared],
+        ["Historical average", Math.round(prediction.average)]
+      ];
+
+      metricData.forEach(([label, value]) => {
+        const metric = document.createElement("div");
+        const metricLabel = document.createElement("span");
+        const metricValue = document.createElement("strong");
+        metricLabel.textContent = label;
+        metricValue.textContent = value;
+        metric.append(metricLabel, metricValue);
+        metrics.appendChild(metric);
+      });
+
+      section.append(date, title, metrics);
+      forecastContainer.appendChild(section);
+    });
+  });
+}
+
+// Make navigation buttons used as links on existing dashboard pages accessible.
+document.querySelectorAll(".tab[href]").forEach((tab) => {
+  tab.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      window.location.href = tab.getAttribute("href");
+    }
+  });
 });
+
+const riskForm = document.getElementById("riskForm");
+
+if (riskForm) {
+  const riskDate = document.getElementById("riskDate");
+  const riskMeal = document.getElementById("riskMeal");
+  const yesterdayDemand = document.getElementById("yesterdayDemand");
+  const todayDemand = document.getElementById("todayDemand");
+  const isFriday = document.getElementById("isFriday");
+  const absencePercent = document.getElementById("absencePercent");
+  const riskModal = document.getElementById("riskModal");
+  const closeRiskModal = document.getElementById("closeRiskModal");
+  const dismissRiskModal = document.getElementById("dismissRiskModal");
+  const riskModalLevel = document.getElementById("riskModalLevel");
+  const riskModalTitle = document.getElementById("riskModalTitle");
+  const riskModalMessage = document.getElementById("riskModalMessage");
+  const riskModalDetails = document.getElementById("riskModalDetails");
+  const riskList = document.getElementById("riskList");
+
+  const localDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString().split("T")[0];
+  riskDate.value = localDate;
+
+  function closeModal() {
+    riskModal.hidden = true;
+  }
+
+  closeRiskModal.addEventListener("click", closeModal);
+  dismissRiskModal.addEventListener("click", closeModal);
+
+  riskModal.querySelector(".risk-modal-backdrop").addEventListener("click", closeModal);
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !riskModal.hidden) {
+      closeModal();
+    }
+  });
+
+  isFriday.addEventListener("change", function () {
+    if (isFriday.checked && Number(absencePercent.value) === 0) {
+      absencePercent.value = "10";
+    }
+  });
+
+  riskForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const previous = Number(yesterdayDemand.value);
+    const observed = Number(todayDemand.value);
+    const absentRate = Number(absencePercent.value);
+
+    if (!Number.isInteger(previous) || previous <= 0 || !Number.isInteger(observed) || observed < 0 || absentRate < 0 || absentRate > 100) {
+      riskModalLevel.textContent = "Invalid entry";
+      riskModalLevel.className = "risk-modal-level risk-modal-neutral";
+      riskModalTitle.textContent = "Check the entered numbers";
+      riskModalMessage.textContent = "Yesterday's demand must be greater than zero and attendance reduction must be between 0% and 100%.";
+      riskModalDetails.innerHTML = "";
+      riskModal.hidden = false;
+      return;
+    }
+
+    const percentChange = ((observed - previous) / previous) * 100;
+    const roundedChange = Math.abs(percentChange).toFixed(1);
+    const fridayAdjustment = isFriday.checked ? (observed * absentRate) / 100 : 0;
+    const adjustedDemand = Math.max(0, Math.round(observed - fridayAdjustment));
+
+    let level = "Normal demand";
+    let levelClass = "risk-modal-normal";
+    let message = `${riskMeal.value.trim()} demand changed by ${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(1)}% compared with yesterday.`;
+
+    if (percentChange <= -10 || (isFriday.checked && absentRate >= 10)) {
+      level = "High risk: Demand decrease";
+      levelClass = "risk-modal-danger";
+      message = `${riskMeal.value.trim()} demand dropped ${roundedChange}% compared with yesterday${isFriday.checked ? " and the Friday/event absence adjustment is expected to reduce attendance" : ""}. Prepare fewer servings.`;
+    } else if (percentChange >= 10) {
+      level = "High risk: Demand increase";
+      levelClass = "risk-modal-warning";
+      message = `${riskMeal.value.trim()} demand increased ${roundedChange}% compared with yesterday. Consider preparing more servings.`;
+    }
+
+    riskModalLevel.textContent = level;
+    riskModalLevel.className = `risk-modal-level ${levelClass}`;
+    riskModalTitle.textContent = `${riskMeal.value.trim()} — daily demand alert`;
+    riskModalMessage.textContent = message;
+    riskModalDetails.innerHTML = `
+      <div><span>Yesterday</span><strong>${previous}</strong></div>
+      <div><span>Today / observed</span><strong>${observed}</strong></div>
+      <div><span>Change</span><strong>${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(1)}%</strong></div>
+      <div><span>Adjusted prediction</span><strong>${adjustedDemand}</strong></div>
+    `;
+    riskModal.hidden = false;
+
+    const alertCard = document.createElement("article");
+    alertCard.className = `risk-alert-card ${levelClass}`;
+    alertCard.innerHTML = `
+      <p class="risk-alert-date">${riskDate.value}</p>
+      <h3>${riskMeal.value.trim()}</h3>
+      <p>${message}</p>
+      <strong>${percentChange >= 0 ? "+" : ""}${percentChange.toFixed(1)}%</strong>
+    `;
+
+    const placeholder = riskList.querySelector(".risk-placeholder");
+    if (placeholder) placeholder.remove();
+    riskList.appendChild(alertCard);
+
+    riskForm.reset();
+    riskDate.value = localDate;
+    absencePercent.value = "0";
+  });
+}
 
 

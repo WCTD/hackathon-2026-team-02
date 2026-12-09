@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forecast | Wasteless</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    <script src="forecast-ai.js" defer></script>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <a href="index.html" class="brand-link">
+                <h1>Wasteless</h1>
+            </a>
+            <p class="slogan">Demand Forecast</p>
+        </div>
+        <nav class="tabs" aria-label="Main navigation">
+            <a class="tab dashboard" href="index.html"><span>📊</span> Dashboard</a>
+            <a class="tab demand-forecast" href="forecast.html"><span>💵</span> Demand Forecast</a>
+            <a class="tab smart-risk-alert" href="smart-risk.html"><span>⚠️</span> Smart Risk Alert</a>
+        </nav>
+    </header>
+
+    <main>
+      <section>
+    <h2>Select your school</h2>
+    <label for="school">School</label>
+    <select id="school">
+        <option value="argyle">Argyle High School</option>
+        <option value="ams">Argyle Middle School</option>
+        <option value="gibs">Scott Gibson Middle School (GMS) </option>
+        <option value="argylesouth">Argyle South Elementry School</option>
+        <option value="argylewest">Argyle West Elementry School</option>
+        <option value="jre">Jane Ruestman Elementry School</option>
+        <option value="hiltop">Hiltop Elementry School</option>
+    </select>
+</section>
+        
+        <section class="introduction">
+            <p>FOOD DEMAND PREDICTION</p>
+            <h1>Plan meals without over-preparing.</h1>
+            <p>Enter past meal demand and an estimated student count to generate a food forecast.</p>
+        </section>
+
+        <section class="forecast-layout">
+            <article class="card forecast-form-card">
+                <h2>Forecast meal demand</h2>
+
+                <form id="forecastForm">
+                    <label for="forecastDate">Forecast date</label>
+                    <input id="forecastDate" type="date" required>
+
+                    <div id="menuItems">
+                        <fieldset class="menu-item-input">
+                            <legend>Menu item 1</legend>
+                            <label for="mealName1">Meal or menu item</label>
+                            <input id="mealName1" class="meal-name" type="text" required placeholder="Example: Pizza">
+
+                            <label for="pastDemand1">Past daily demand</label>
+                            <input id="pastDemand1" class="past-demand" type="text" required placeholder="Example: 420, 390, 445, 410">
+                            <small>Enter 3–7 values from oldest to newest.</small>
+                        </fieldset>
+                    </div>
+
+                    <button id="addMenuItem" type="button">+ Add another food</button>
+
+                    <label for="expectedStudents">Expected students</label>
+                    <input id="expectedStudents" type="number" min="1" required placeholder="Example: 500">
+
+                    <button type="submit">Calculate forecast</button>
+                </form>
+            </article>
+
+            <article class="card forecast-result-card" aria-live="polite">
+                <h2>Prediction</h2>
+                <div id="forecast-container">
+                    <p class="forecast-placeholder">Your forecast will appear here.</p>
+                </div>
+            </article>
+        </section>
+    
+                <section id="logSection" class="card log-section">
+            <h2>Log to calendar</h2>
+            <p>Record what you prepared and what was left over. The AI uses these logs to make future forecasts more accurate.</p>
+            <p id="logSchoolLabel"></p>
+
+            <form id="logForm">
+                <label for="logDate">Date</label>
+                <input id="logDate" type="date" required>
+
+                <label for="logMeal">Food</label>
+                <input id="logMeal" type="text" list="mealOptions" required placeholder="Example: Pizza">
+                <datalist id="mealOptions"></datalist>
+
+                <label for="logPrepared">Servings prepared</label>
+                <input id="logPrepared" type="number" min="1" required placeholder="Example: 420">
+
+                <label for="logLeftover">Servings left over</label>
+                <input id="logLeftover" type="number" min="0" required placeholder="Example: 25">
+
+                <button type="submit">Save to calendar</button>
+                <p id="logMessage" aria-live="polite"></p>
+            </form>
+
+            <div class="cal-header">
+                <button id="calPrev" type="button" aria-label="Previous month">&larr;</button>
+                <h3 id="calTitle"></h3>
+                <button id="calNext" type="button" aria-label="Next month">&rarr;</button>
+            </div>
+            <div id="calGrid" class="cal-grid"></div>
+        </section>
+    
+    </main>
+
+    <footer>
+        <p>Wasteless - Helping schools make smarter food decisions.</p>
+    </footer>
+</body>
+
+</html>
