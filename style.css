@@ -97,7 +97,7 @@ main {
 
 
 .introduction > p:last-child {
-  color: #64746b;
+  color: #000000;
   line-height: 1.6;
 }
 
@@ -566,3 +566,10 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+.about-us {
+  text-decoration: underline;
+  color:#64746b;
+}
+
+
