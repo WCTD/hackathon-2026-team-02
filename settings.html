@@ -25,12 +25,15 @@
     <main>
         <section class="introduction">
             <p>SETTINGS</p>
-            <h1>Set your preparation buffer.</h1>
-            <p>Choose how many extra servings to add above predicted demand.</p>
+            <h1>Set up your school.</h1>
+            <p>Enter your school name and set the extra servings used in forecasts.</p>
         </section>
 
         <section class="card tracker">
             <form id="settingsForm">
+                <label for="schoolName">School name</label>
+                <input id="schoolName" type="text" maxlength="100" placeholder="Example: Flower Mound High School" required>
+
                 <label for="prepBuffer">Extra servings (%)</label>
                 <input id="prepBuffer" type="number" min="0" max="25" step="1" value="5" required>
                 <p>For example, 5% adds a small cushion to the forecast recommendation. Default: 5%.</p>
