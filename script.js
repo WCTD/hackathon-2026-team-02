@@ -63,6 +63,36 @@ if (form) {
   });
 }
 
+const dashboardSchoolName = document.getElementById("dashboardSchoolName");
+if (dashboardSchoolName) {
+  const schoolName = getSchoolName();
+  dashboardSchoolName.textContent = schoolName || "Set up your school in Settings to begin.";
+
+  const preparedStat = document.getElementById("preparedStat");
+  const leftoverStat = document.getElementById("leftoverStat");
+  const wasteStat = document.getElementById("wasteStat");
+  if (!schoolName) {
+    preparedStat.textContent = "—";
+    leftoverStat.textContent = "—";
+    wasteStat.textContent = "—";
+  } else {
+    let records = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
+      if (Array.isArray(saved)) records = saved;
+    } catch {}
+
+    const totals = records.reduce((result, record) => {
+      result.prepared += Number(record.prepared) || 0;
+      result.leftover += Number(record.leftover) || 0;
+      return result;
+    }, { prepared: 0, leftover: 0 });
+    preparedStat.textContent = totals.prepared.toLocaleString();
+    leftoverStat.textContent = totals.leftover.toLocaleString();
+    wasteStat.textContent = `${totals.prepared ? ((totals.leftover / totals.prepared) * 100).toFixed(1) : 0}%`;
+  }
+}
+
 const forecastForm = document.getElementById("forecastForm");
 
 if (forecastForm) {
