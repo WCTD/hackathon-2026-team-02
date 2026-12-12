@@ -454,4 +454,89 @@ if (riskForm) {
   });
 }
 
+const analyticsSchool = document.getElementById("analyticsSchool");
+if (analyticsSchool) {
+  const preparedTotal = document.getElementById("analyticsPrepared");
+  const leftoverTotal = document.getElementById("analyticsLeftover");
+  const wasteTotal = document.getElementById("analyticsWaste");
+  const foodWasteChart = document.getElementById("foodWasteChart");
+  const analyticsRecords = document.getElementById("analyticsRecords");
 
+  function updateAnalytics() {
+    let records = [];
+    try {
+      const key = `wastelessLogs-${analyticsSchool.value}`;
+      const saved = JSON.parse(localStorage.getItem(key) || "[]");
+      if (Array.isArray(saved)) records = saved;
+    } catch {}
+
+    let prepared = 0;
+    let leftover = 0;
+    const foods = new Map();
+    records.forEach((record) => {
+      if (!record || !record.food) return;
+      const name = String(record.food).trim();
+      const made = Number(record.prepared) || 0;
+      const left = Number(record.leftover) || 0;
+      const key = name.toLowerCase();
+      prepared += made;
+      leftover += left;
+      const food = foods.get(key) || { name, prepared: 0, leftover: 0 };
+      food.prepared += made;
+      food.leftover += left;
+      foods.set(key, food);
+    });
+
+    preparedTotal.textContent = prepared.toLocaleString();
+    leftoverTotal.textContent = leftover.toLocaleString();
+    wasteTotal.textContent = `${prepared ? ((leftover / prepared) * 100).toFixed(1) : 0}%`;
+    foodWasteChart.replaceChildren();
+    analyticsRecords.replaceChildren();
+
+    if (!records.length) {
+      foodWasteChart.textContent = "No meal records for this school yet.";
+      analyticsRecords.textContent = "No meal records for this school yet.";
+      return;
+    }
+
+    Array.from(foods.values())
+      .sort((a, b) => (b.leftover / b.prepared) - (a.leftover / a.prepared))
+      .forEach((food) => {
+        const rate = food.prepared ? (food.leftover / food.prepared) * 100 : 0;
+        const row = document.createElement("div");
+        row.className = "analytics-food-row";
+        const label = document.createElement("strong");
+        label.textContent = food.name;
+        const value = document.createElement("span");
+        value.textContent = `${rate.toFixed(1)}% waste`;
+        const track = document.createElement("div");
+        track.className = "analytics-bar-track";
+        const bar = document.createElement("span");
+        bar.className = "analytics-bar";
+        bar.style.width = `${Math.min(rate, 100)}%`;
+        track.appendChild(bar);
+        row.append(label, value, track);
+        foodWasteChart.appendChild(row);
+      });
+
+    records.slice()
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+      .slice(0, 10)
+      .forEach((record) => {
+        const row = document.createElement("div");
+        row.className = "analytics-record";
+        const food = document.createElement("strong");
+        food.textContent = record.food;
+        const date = document.createElement("time");
+        date.dateTime = record.date;
+        date.textContent = new Date(`${record.date}T12:00:00`).toLocaleDateString();
+        const detail = document.createElement("span");
+        detail.textContent = `${record.prepared} prepared / ${record.leftover} left over`;
+        row.append(food, date, detail);
+        analyticsRecords.appendChild(row);
+      });
+  }
+
+  analyticsSchool.addEventListener("change", updateAnalytics);
+  updateAnalytics();
+}
