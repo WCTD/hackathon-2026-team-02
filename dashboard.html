@@ -1,0 +1,91 @@
+<!DOCTYPE>
+<html lang="en">
+
+
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WasteLess | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+    
+
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand"><a href="index.html" class="brand-link"><h1>WasteLess</h1></a><p class="slogan">School meals, planned well.</p></div>
+
+        <nav class="tabs">
+            <a class="tab demand-forecast" href="forecast.html">
+                <span>💵</span> Demand Forecast
+            </a>
+
+            <a class="tab smart-risk-alert" href="smart-risk.html">
+                <span>⚠️</span> Smart Risk Alert
+            </a>
+            
+            <a class="tab dashboard" href="dashboard.html"><span>📊</span> Dashboard</a>
+
+            <a class="tab analytics" href="analytics.html">
+                <span>📈</span> Analytics
+            </a>
+
+            <button class="tab settings">
+                <span>⚙️</span> Settings
+            </button>
+
+
+        </nav>
+    </header>
+
+    <main>
+        <section class="introduction">
+            <p>MANAGING SCHOOL FOOD WASTE</p>
+            <h1>Make every meal count.</h1>
+            <p>Make smarter food-preparation decisions, track and reduce leftovers, and understand your school's demand.</p>
+        </section>
+
+        <section class="statistics">
+            <article class="card">
+                <h3>Meals prepared</h3>
+                <p id="preparedStat">0</p>
+            </article>
+            <article class="card">
+                <h3>Meals left over</h3>
+                <p id="leftoverStat">0</p>
+            </article>
+            <article class="card">
+                <h3>Waste rate</h3>
+                <p id="wasteStat">0%</p>
+            </article>
+        </section>        
+
+        <section class="card tracker">
+            <h2>Daily waste tracker</h2>
+            <p>Please enter today's cafeteria numbers to calculate your school's leftover rate.</p>
+
+            <form id="wasteForm">
+                <label for="prepared">Meals prepared</label>
+                <input id="prepared" type="number" min="1" required placeholder="Example: 500">
+                
+                <label for="leftover">Meals left over</label>
+                <input id="leftover" type="number" min="0" required placeholder="Example: 45">
+
+                <button type="submit">Calculate waste</button>
+            </form>
+
+            <p id="result" aria-live="polite">Your results will appear here.</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Wasteless - Helping schools make smarter food decisions.<br> <br><a class="about-us" href="about.html">About us</a></p>
+    </footer>
+
+   
+
+</body>
+
+</html>
