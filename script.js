@@ -1,3 +1,13 @@
+function getPreparationBuffer() {
+  try {
+    const saved = localStorage.getItem("wastelessPrepBuffer");
+    const value = Number(saved);
+    return saved !== null && Number.isInteger(value) && value >= 0 && value <= 25 ? value : 5;
+  } catch {
+    return 5;
+  }
+}
+
 const form = document.getElementById("wasteForm");
 
 if (form) {
@@ -118,6 +128,7 @@ if (forecastForm) {
       return;
     }
 
+    const prepBuffer = getPreparationBuffer();
     const dateLabel = new Date(`${forecastDate}T12:00:00`).toLocaleDateString(undefined, {
       weekday: "long",
       month: "short",
@@ -152,7 +163,7 @@ if (forecastForm) {
       ) / weightTotal;
 
       const predictedDemand = Math.min(expectedStudents, Math.max(0, Math.round(weightedAverage)));
-      const recommendedPrepared = Math.min(expectedStudents, Math.ceil(predictedDemand * 1.05));
+      const recommendedPrepared = Math.min(expectedStudents, Math.ceil(predictedDemand * (1 + prepBuffer / 100)));
       const average = pastDemand.reduce((sum, demand) => sum + demand, 0) / pastDemand.length;
 
       predictions.push({ mealName, predictedDemand, recommendedPrepared, average, pastDemand, usedLogs: manualDemand.length === 0 && loggedDemand.length > 0 });
@@ -183,6 +194,7 @@ if (forecastForm) {
         ["Past demand values", prediction.pastDemand.join(", ")],
         ["History source", prediction.usedLogs ? "Saved school logs" : "Entered counts"],
         ["Predicted demand", prediction.predictedDemand],
+        ["Preparation buffer", `${prepBuffer}%`],
         ["Recommended prepared", prediction.recommendedPrepared],
         ["Historical average", Math.round(prediction.average)]
       ];
@@ -223,6 +235,25 @@ document.querySelectorAll(".tab[href]").forEach((tab) => {
     }
   });
 });
+
+const settingsForm = document.getElementById("settingsForm");
+if (settingsForm) {
+  const bufferInput = document.getElementById("prepBuffer");
+  const settingsMessage = document.getElementById("settingsMessage");
+  bufferInput.value = getPreparationBuffer();
+
+  settingsForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const value = Number(bufferInput.value);
+    if (!Number.isInteger(value) || value < 0 || value > 25) return;
+    try {
+      localStorage.setItem("wastelessPrepBuffer", String(value));
+      settingsMessage.textContent = `Saved. Future forecasts will add ${value}% to predicted demand.`;
+    } catch {
+      settingsMessage.textContent = "Could not save settings in this browser.";
+    }
+  });
+}
 
 const logForm = document.getElementById("logForm");
 if (logForm) {
