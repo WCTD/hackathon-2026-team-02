@@ -414,6 +414,44 @@ footer {
 
 .log-section { margin-top: 2rem; }
 
+/* Keep the header focused on the main daily task. */
+.topbar .tabs .tab {
+  height: auto;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #e2eee7;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 0;
+}
+
+.topbar .tabs .tab span {
+  display: none;
+}
+
+.topbar .tabs .tab.demand-forecast {
+  background: #c6efcf;
+  color: #173f32;
+  font-weight: 700;
+}
+
+.topbar .tabs .tab:hover {
+  transform: none;
+  filter: none;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.topbar .tabs .tab.demand-forecast:hover {
+  background: #def6e3;
+}
+
+.topbar .tabs .tab:focus-visible {
+  outline: 2px solid #c6efcf;
+  outline-offset: 2px;
+}
+
 .cal-header { display: flex; justify-content: space-between; align-items: center; margin: 1.5rem 0 0.5rem; }
 .cal-header h3 { margin: 0; }
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
