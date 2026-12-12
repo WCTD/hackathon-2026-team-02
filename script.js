@@ -71,11 +71,17 @@ if (dashboardSchoolName) {
   const preparedStat = document.getElementById("preparedStat");
   const leftoverStat = document.getElementById("leftoverStat");
   const wasteStat = document.getElementById("wasteStat");
+  const statistics = document.querySelector(".statistics");
+  const mealAction = document.querySelector(".tracker");
+  const schoolLink = document.querySelector(".dashboard-school .settings");
   if (!schoolName) {
-    preparedStat.textContent = "—";
-    leftoverStat.textContent = "—";
-    wasteStat.textContent = "—";
+    statistics.style.display = "none";
+    mealAction.style.display = "none";
+    schoolLink.textContent = "Set up your school";
   } else {
+    statistics.style.display = "";
+    mealAction.style.display = "";
+    schoolLink.textContent = "Edit school details";
     let records = [];
     try {
       const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
