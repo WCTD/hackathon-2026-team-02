@@ -8,6 +8,14 @@ function getPreparationBuffer() {
   }
 }
 
+function getSchoolName() {
+  try {
+    return localStorage.getItem("wastelessSchoolName") || "";
+  } catch {
+    return "";
+  }
+}
+
 const form = document.getElementById("wasteForm");
 
 if (form) {
@@ -238,17 +246,21 @@ document.querySelectorAll(".tab[href]").forEach((tab) => {
 
 const settingsForm = document.getElementById("settingsForm");
 if (settingsForm) {
+  const schoolNameInput = document.getElementById("schoolName");
   const bufferInput = document.getElementById("prepBuffer");
   const settingsMessage = document.getElementById("settingsMessage");
+  schoolNameInput.value = getSchoolName();
   bufferInput.value = getPreparationBuffer();
 
   settingsForm.addEventListener("submit", function (event) {
     event.preventDefault();
+    const schoolName = schoolNameInput.value.trim();
     const value = Number(bufferInput.value);
-    if (!Number.isInteger(value) || value < 0 || value > 25) return;
+    if (!schoolName || !Number.isInteger(value) || value < 0 || value > 25) return;
     try {
+      localStorage.setItem("wastelessSchoolName", schoolName);
       localStorage.setItem("wastelessPrepBuffer", String(value));
-      settingsMessage.textContent = `Saved. Future forecasts will add ${value}% to predicted demand.`;
+      settingsMessage.textContent = `Saved settings for ${schoolName}. Future forecasts will add ${value}%.`;
     } catch {
       settingsMessage.textContent = "Could not save settings in this browser.";
     }
