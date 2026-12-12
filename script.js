@@ -5,12 +5,15 @@ if (form) {
     event.preventDefault();
 
     const preparedInput = document.getElementById("prepared");
+    const foodNameInput = document.getElementById("foodName");
+    const foodName = foodNameInput.value.trim();
     const leftoverInput = document.getElementById("leftover");
     const prepared = Number(preparedInput.value);
     const leftover = Number(leftoverInput.value);
     const result = document.getElementById("result");
 
     const isValid =
+      foodName !== "" &&
       preparedInput.value !== "" &&
       leftoverInput.value !== "" &&
       Number.isInteger(prepared) &&
@@ -20,7 +23,7 @@ if (form) {
       leftover <= prepared;
 
     if (!isValid) {
-      result.textContent = "Please enter valid whole numbers. Leftovers cannot exceed meals prepared.";
+      result.textContent = "Please enter a food name and valid whole numbers. Leftovers cannot exceed meals prepared.";
       return;
     }
 
@@ -33,7 +36,7 @@ if (form) {
     document.getElementById("wasteStat").textContent = wasteRate.toFixed(1) + "%";
 
     result.textContent =
-      `${used} meals were used and ${leftover} were left over. ` +
+      `${foodName}: ${used} meals were used and ${leftover} were left over. ` +
       `Your waste rate is ${wasteRate.toFixed(1)}%.`;
   });
 }
