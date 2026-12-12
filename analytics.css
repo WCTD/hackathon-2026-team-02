@@ -1,0 +1,119 @@
+.analytics-school {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.analytics-school label {
+  font-weight: 600;
+}
+
+.analytics-school select {
+  min-width: 220px;
+  padding: 10px 12px;
+  border: 1px solid #cbd7cf;
+  border-radius: 8px;
+  background: white;
+  color: #173f32;
+  font: inherit;
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+
+.analytics-grid .card {
+  min-width: 0;
+}
+
+.analytics-grid h2 {
+  margin-top: 0;
+  font-size: 20px;
+}
+
+#foodWasteChart,
+#analyticsRecords {
+  display: grid;
+  gap: 12px;
+  color: #64746b;
+  font-size: 14px;
+}
+
+.analytics-food-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.analytics-food-row strong {
+  color: #173f32;
+}
+
+.analytics-food-row > span {
+  white-space: nowrap;
+}
+
+.analytics-bar-track {
+  grid-column: 1 / -1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8eee9;
+}
+
+.analytics-bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #26734d;
+}
+
+.analytics-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6ece8;
+}
+
+.analytics-record:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.analytics-record strong {
+  color: #173f32;
+}
+
+.analytics-record time,
+.analytics-record span {
+  color: #64746b;
+}
+
+.analytics-record time {
+  font-size: 13px;
+}
+
+.analytics-record span {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .analytics-school {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .analytics-school select {
+    width: 100%;
+  }
+
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
