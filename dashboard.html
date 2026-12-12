@@ -49,36 +49,30 @@
         <section class="statistics">
             <article class="card">
                 <h3>Meals prepared</h3>
-                <p id="preparedStat">0</p>
+                <p id="preparedStat">—</p>
             </article>
             <article class="card">
                 <h3>Meals left over</h3>
-                <p id="leftoverStat">0</p>
+                <p id="leftoverStat">—</p>
             </article>
             <article class="card">
                 <h3>Waste rate</h3>
-                <p id="wasteStat">0%</p>
+                <p id="wasteStat">—</p>
             </article>
         </section>        
 
+        <section class="card dashboard-school">
+            <div>
+                <p>YOUR SCHOOL</p>
+                <h2 id="dashboardSchoolName">Set up your school in Settings to begin.</h2>
+            </div>
+            <a class="tab settings" href="settings.html">Edit school details</a>
+        </section>
+
         <section class="card tracker">
-            <h2>Log a food item</h2>
-            <p>Enter a food item and the number of meals prepared and left over.</p>
-
-            <form id="wasteForm">
-                <label for="foodName">Food item</label>
-                <input id="foodName" type="text" required placeholder="Example: Pizza">
-
-                <label for="prepared">Meals prepared</label>
-                <input id="prepared" type="number" min="1" required placeholder="Example: 500">
-                
-                <label for="leftover">Meals left over</label>
-                <input id="leftover" type="number" min="0" required placeholder="Example: 45">
-
-                <button type="submit">Calculate waste</button>
-            </form>
-
-            <p id="result" aria-live="polite">Your results will appear here.</p>
+            <h2>Log a meal</h2>
+            <p>Save servings prepared and left over on the Demand Forecast page. Those records update this overview and Analytics.</p>
+            <a class="tab demand-forecast" href="forecast.html">Open meal log</a>
         </section>
 
     </main>
