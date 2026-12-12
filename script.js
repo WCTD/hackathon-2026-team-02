@@ -47,9 +47,10 @@ if (forecastForm) {
   const dateInput = document.getElementById("forecastDate");
   const menuItems = document.getElementById("menuItems");
   const addMenuItemButton = document.getElementById("addMenuItem");
+  menuItems.querySelectorAll(".past-demand").forEach((input) => { input.required = false; });
   const initialHistoryHelp = menuItems.querySelector(".menu-item-input small");
   if (initialHistoryHelp) {
-    initialHistoryHelp.textContent = "Enter 1–7 daily counts, separated by commas. More days give a steadier estimate.";
+    initialHistoryHelp.textContent = "Leave blank to use this school's saved food logs, or enter 1–7 daily counts separated by commas.";
   }
 
   if (dateInput) {
@@ -90,11 +91,11 @@ if (forecastForm) {
     demandInput.id = `pastDemand${menuItemCount}`;
     demandInput.className = "past-demand";
     demandInput.type = "text";
-    demandInput.required = true;
+    demandInput.required = false;
     demandInput.placeholder = "Example: 180, 195, 210, 205";
 
     const help = document.createElement("small");
-    help.textContent = "Enter 1–7 daily counts, separated by commas. More days give a steadier estimate.";
+    help.textContent = "Leave blank to use this school's saved food logs, or enter 1–7 daily counts separated by commas.";
 
     fieldset.append(legend, mealLabel, mealInput, demandLabel, demandInput, help);
     menuItems.appendChild(fieldset);
@@ -106,6 +107,11 @@ if (forecastForm) {
     const forecastDate = dateInput.value;
     const expectedStudents = Number(document.getElementById("expectedStudents").value);
     const forecastContainer = document.getElementById("forecast-container");
+    let schoolLogs = [];
+    try {
+      const savedLogs = JSON.parse(localStorage.getItem(`wastelessLogs-${document.getElementById("school").value}`) || "[]");
+      if (Array.isArray(savedLogs)) schoolLogs = savedLogs;
+    } catch {}
 
     if (!forecastDate || !Number.isInteger(expectedStudents) || expectedStudents < 1) {
       forecastContainer.innerHTML = '<p class="forecast-error">Enter a forecast date and valid expected student count.</p>';
@@ -122,11 +128,17 @@ if (forecastForm) {
 
     menuItems.querySelectorAll(".menu-item-input").forEach((fieldset) => {
       const mealName = fieldset.querySelector(".meal-name").value.trim();
-      const demandText = fieldset.querySelector(".past-demand").value;
-      const pastDemand = demandText
-        .split(",")
-        .map((value) => Number(value.trim()))
-        .filter((value) => Number.isInteger(value) && value >= 0);
+      const demandText = fieldset.querySelector(".past-demand").value.trim();
+      const manualDemand = demandText
+        ? demandText.split(",").map((value) => Number(value.trim()))
+          .filter((value) => Number.isInteger(value) && value >= 0)
+        : [];
+      const loggedDemand = schoolLogs
+        .filter((record) => record.food.toLowerCase() === mealName.toLowerCase())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-7)
+        .map((record) => record.prepared - record.leftover);
+      const pastDemand = manualDemand.length ? manualDemand : loggedDemand;
 
       if (!mealName || pastDemand.length < 1 || pastDemand.length > 7) {
         return;
@@ -143,11 +155,11 @@ if (forecastForm) {
       const recommendedPrepared = Math.min(expectedStudents, Math.ceil(predictedDemand * 1.05));
       const average = pastDemand.reduce((sum, demand) => sum + demand, 0) / pastDemand.length;
 
-      predictions.push({ mealName, predictedDemand, recommendedPrepared, average, pastDemand });
+      predictions.push({ mealName, predictedDemand, recommendedPrepared, average, pastDemand, usedLogs: manualDemand.length === 0 && loggedDemand.length > 0 });
     });
 
     if (predictions.length === 0) {
-      forecastContainer.innerHTML = '<p class="forecast-error">Enter at least one food item with 1–7 comma-separated daily counts.</p>';
+      forecastContainer.innerHTML = '<p class="forecast-error">Enter a food item and either saved school history or 1–7 valid daily counts.</p>';
       return;
     }
 
@@ -169,6 +181,7 @@ if (forecastForm) {
 
       const metricData = [
         ["Past demand values", prediction.pastDemand.join(", ")],
+        ["History source", prediction.usedLogs ? "Saved school logs" : "Entered counts"],
         ["Predicted demand", prediction.predictedDemand],
         ["Recommended prepared", prediction.recommendedPrepared],
         ["Historical average", Math.round(prediction.average)]
