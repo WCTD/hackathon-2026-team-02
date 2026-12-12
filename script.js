@@ -518,16 +518,29 @@ if (riskForm) {
 
 const analyticsSchool = document.getElementById("analyticsSchool");
 if (analyticsSchool) {
+  const schoolName = getSchoolName();
+  const analyticsSchoolName = document.getElementById("analyticsSchoolName");
   const preparedTotal = document.getElementById("analyticsPrepared");
   const leftoverTotal = document.getElementById("analyticsLeftover");
   const wasteTotal = document.getElementById("analyticsWaste");
   const foodWasteChart = document.getElementById("foodWasteChart");
   const analyticsRecords = document.getElementById("analyticsRecords");
+  analyticsSchool.value = getSchoolLogKey(schoolName);
+  analyticsSchoolName.textContent = schoolName || "Set up your school in Settings to begin.";
 
   function updateAnalytics() {
+    if (!schoolName) {
+      preparedTotal.textContent = "—";
+      leftoverTotal.textContent = "—";
+      wasteTotal.textContent = "—";
+      foodWasteChart.textContent = "Add your school name in Settings, then log meals to see trends.";
+      analyticsRecords.textContent = "Saved meal records will appear here.";
+      return;
+    }
+
     let records = [];
     try {
-      const key = `wastelessLogs-${analyticsSchool.value}`;
+      const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
       const saved = JSON.parse(localStorage.getItem(key) || "[]");
       if (Array.isArray(saved)) records = saved;
     } catch {}
@@ -599,6 +612,5 @@ if (analyticsSchool) {
       });
   }
 
-  analyticsSchool.addEventListener("change", updateAnalytics);
   updateAnalytics();
 }
