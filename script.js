@@ -47,6 +47,10 @@ if (forecastForm) {
   const dateInput = document.getElementById("forecastDate");
   const menuItems = document.getElementById("menuItems");
   const addMenuItemButton = document.getElementById("addMenuItem");
+  const initialHistoryHelp = menuItems.querySelector(".menu-item-input small");
+  if (initialHistoryHelp) {
+    initialHistoryHelp.textContent = "Enter 1–7 daily counts, separated by commas. More days give a steadier estimate.";
+  }
 
   if (dateInput) {
     const today = new Date();
@@ -90,7 +94,7 @@ if (forecastForm) {
     demandInput.placeholder = "Example: 180, 195, 210, 205";
 
     const help = document.createElement("small");
-    help.textContent = "Enter 3–7 values from oldest to newest.";
+    help.textContent = "Enter 1–7 daily counts, separated by commas. More days give a steadier estimate.";
 
     fieldset.append(legend, mealLabel, mealInput, demandLabel, demandInput, help);
     menuItems.appendChild(fieldset);
@@ -124,7 +128,7 @@ if (forecastForm) {
         .map((value) => Number(value.trim()))
         .filter((value) => Number.isInteger(value) && value >= 0);
 
-      if (!mealName || pastDemand.length < 3 || pastDemand.length > 7) {
+      if (!mealName || pastDemand.length < 1 || pastDemand.length > 7) {
         return;
       }
 
@@ -143,7 +147,7 @@ if (forecastForm) {
     });
 
     if (predictions.length === 0) {
-      forecastContainer.innerHTML = '<p class="forecast-error">Enter at least one menu item with 3–7 past demand values.</p>';
+      forecastContainer.innerHTML = '<p class="forecast-error">Enter at least one food item with 1–7 comma-separated daily counts.</p>';
       return;
     }
 
@@ -181,6 +185,11 @@ if (forecastForm) {
       });
 
       section.append(date, title, metrics);
+      if (prediction.pastDemand.length < 3) {
+        const note = document.createElement("p");
+        note.textContent = "Rough estimate: add more past days for a steadier forecast.";
+        section.appendChild(note);
+      }
       forecastContainer.appendChild(section);
     });
   });
