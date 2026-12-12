@@ -206,6 +206,13 @@ if (forecastForm) {
       forecastContainer.appendChild(section);
     });
   });
+
+  document.getElementById("school").addEventListener("change", function () {
+    const message = document.createElement("p");
+    message.className = "forecast-placeholder";
+    message.textContent = "School changed. Calculate a new forecast for this school.";
+    document.getElementById("forecast-container").replaceChildren(message);
+  });
 }
 
 // Make navigation buttons used as links on existing dashboard pages accessible.
