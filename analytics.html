@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Wasteless</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="analytics.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <a href="index.html" class="brand-link"><h1>Wasteless</h1></a>
+            <p class="slogan">School meal analytics</p>
+        </div>
+        <nav class="tabs" aria-label="Main navigation">
+            <a class="tab dashboard" href="dashboard.html"><span>📊</span> Dashboard</a>
+            <a class="tab demand-forecast" href="forecast.html"><span>💵</span> Demand Forecast</a>
+            <a class="tab smart-risk-alert" href="smart-risk.html"><span>⚠️</span> Smart Risk Alert</a>
+            <a class="tab analytics" href="analytics.html"><span>📈</span> Analytics</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="introduction">
+            <p>MEAL RECORDS</p>
+            <h1>See what comes back.</h1>
+            <p>Review prepared servings and leftovers for each school. Records are stored in this browser.</p>
+        </section>
+
+        <section class="card analytics-school">
+            <label for="analyticsSchool">School</label>
+            <select id="analyticsSchool">
+                <option value="argyle">Argyle High School</option>
+                <option value="ams">Argyle Middle School</option>
+                <option value="gibs">Scott Gibson Middle School (GMS)</option>
+                <option value="argylesouth">Argyle South Elementry School</option>
+                <option value="argylewest">Argyle West Elementry School</option>
+                <option value="jre">Jane Ruestman Elementry School</option>
+                <option value="hiltop">Hiltop Elementry School</option>
+            </select>
+        </section>
+
+        <section class="statistics">
+            <article class="card">
+                <h3>Meals prepared</h3>
+                <p id="analyticsPrepared">0</p>
+            </article>
+            <article class="card">
+                <h3>Meals left over</h3>
+                <p id="analyticsLeftover">0</p>
+            </article>
+            <article class="card">
+                <h3>Waste rate</h3>
+                <p id="analyticsWaste">0%</p>
+            </article>
+        </section>
+
+        <section class="analytics-grid">
+            <article class="card">
+                <h2>Waste by food</h2>
+                <div id="foodWasteChart">No meal records for this school yet.</div>
+            </article>
+            <article class="card">
+                <h2>Recent meal records</h2>
+                <div id="analyticsRecords">No meal records for this school yet.</div>
+            </article>
+        </section>
+    </main>
+
+    <footer>
+        <p>Wasteless - Helping schools make smarter food decisions.<br><br><a class="about-us" href="about.html">About us</a></p>
+    </footer>
+</body>
+</html>
