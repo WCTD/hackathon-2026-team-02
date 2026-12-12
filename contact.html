@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | WasteLess</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <a href="index.html" class="brand-link"><h1>WasteLess</h1></a>
+            <p class="slogan">Contact Us</p>
+        </div>
+        <nav class="tabs" aria-label="Main navigation">
+            <a class="tab dashboard" href="dashboard.html"><span>📊</span> Dashboard</a>
+            <a class="tab demand-forecast" href="forecast.html"><span>💵</span> Demand Forecast</a>
+            <a class="tab smart-risk-alert" href="smart-risk.html"><span>⚠️</span> Smart Risk Alert</a>
+            <a class="tab" href="about.html">About Us</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="introduction">
+            <p>GET IN TOUCH</p>
+            <h1>Contact Us</h1>
+            <p>Have a question or feedback about WasteLess? Send our team a message.</p>
+        </section>
+
+        <section class="card">
+            <h2>Get in touch</h2>
+            <p>Email: <a href="mailto:info@wasteless.com">info@wasteless.com</a></p>
+        </section>
+
+        <section class="card">
+            <h2>Send us a message</h2>
+            <p>Your email app will open so you can review and send your message.</p>
+            <form action="mailto:info@wasteless.com" method="post" enctype="text/plain">
+                <label for="contactName">Your name</label>
+                <input id="contactName" name="Name" type="text" required>
+
+                <label for="contactEmail">Your email</label>
+                <input id="contactEmail" name="Email" type="email" required>
+
+                <label for="contactSubject">Subject</label>
+                <input id="contactSubject" name="Subject" type="text" required>
+
+                <label for="contactMessage">Your message</label>
+                <textarea id="contactMessage" name="Message" rows="6" required></textarea>
+
+                <button type="submit">Send Message</button>
+            </form>
+        </section>
+    </main>
+
+    <footer>WasteLess · School meals, planned well.</footer>
+</body>
+</html>
