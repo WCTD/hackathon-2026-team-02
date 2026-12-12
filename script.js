@@ -204,6 +204,133 @@ document.querySelectorAll(".tab[href]").forEach((tab) => {
   });
 });
 
+const logForm = document.getElementById("logForm");
+if (logForm) {
+  const schoolSelect = document.getElementById("school");
+  const logDate = document.getElementById("logDate");
+  const logMeal = document.getElementById("logMeal");
+  const logPrepared = document.getElementById("logPrepared");
+  const logLeftover = document.getElementById("logLeftover");
+  const logMessage = document.getElementById("logMessage");
+  const calTitle = document.getElementById("calTitle");
+  const calGrid = document.getElementById("calGrid");
+  const calPrev = document.getElementById("calPrev");
+  const calNext = document.getElementById("calNext");
+  const today = new Date();
+  const todayString = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+    .toISOString().split("T")[0];
+  logDate.value = todayString;
+
+  let month = new Date(today.getFullYear(), today.getMonth(), 1);
+
+  function storageKey() {
+    return `wastelessLogs-${schoolSelect.value}`;
+  }
+
+  function loadRecords() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey()) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
+
+  let records = loadRecords();
+
+  function renderCalendar() {
+    calTitle.textContent = month.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    calGrid.replaceChildren();
+    ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((name) => {
+      const heading = document.createElement("div");
+      heading.className = "cal-dow";
+      heading.textContent = name;
+      calGrid.appendChild(heading);
+    });
+
+    const firstDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay();
+    const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    for (let blank = 0; blank < firstDay; blank += 1) {
+      const empty = document.createElement("div");
+      empty.className = "cal-cell cal-empty";
+      calGrid.appendChild(empty);
+    }
+
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const date = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const cell = document.createElement("div");
+      cell.className = "cal-cell";
+      const dayNumber = document.createElement("span");
+      dayNumber.className = "cal-day";
+      dayNumber.textContent = day;
+      cell.appendChild(dayNumber);
+
+      records.filter((record) => record.date === date).forEach((record) => {
+        const entry = document.createElement("div");
+        entry.className = "cal-entry";
+        const food = document.createElement("strong");
+        food.textContent = record.food;
+        const amounts = document.createElement("span");
+        amounts.textContent = `${record.prepared} prepared / ${record.leftover} left`;
+        entry.append(food, amounts);
+        cell.appendChild(entry);
+      });
+      calGrid.appendChild(cell);
+    }
+  }
+
+  function updateSchoolLabel() {
+    const selected = schoolSelect.selectedOptions[0];
+    document.getElementById("logSchoolLabel").textContent = `Records for ${selected.textContent}`;
+  }
+
+  logForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const food = logMeal.value.trim();
+    const prepared = Number(logPrepared.value);
+    const leftover = Number(logLeftover.value);
+    if (!food || !Number.isInteger(prepared) || prepared < 1 || !Number.isInteger(leftover) || leftover < 0 || leftover > prepared) {
+      logMessage.textContent = "Enter a food name and valid serving counts. Leftovers cannot exceed servings prepared.";
+      return;
+    }
+
+    const entry = { date: logDate.value, food, prepared, leftover };
+    const updatedRecords = [...records, entry];
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(updatedRecords));
+    } catch {
+      logMessage.textContent = "Could not save this entry in the browser.";
+      return;
+    }
+
+    records = updatedRecords;
+    const savedDate = new Date(`${entry.date}T12:00:00`);
+    month = new Date(savedDate.getFullYear(), savedDate.getMonth(), 1);
+    renderCalendar();
+    logMessage.textContent = `Saved ${food} to the calendar.`;
+    logMeal.value = "";
+    logPrepared.value = "";
+    logLeftover.value = "";
+  });
+
+  schoolSelect.addEventListener("change", function () {
+    records = loadRecords();
+    updateSchoolLabel();
+    renderCalendar();
+  });
+  calPrev.addEventListener("click", function () {
+    month.setMonth(month.getMonth() - 1);
+    renderCalendar();
+  });
+  calNext.addEventListener("click", function () {
+    month.setMonth(month.getMonth() + 1);
+    renderCalendar();
+  });
+
+  updateSchoolLabel();
+  renderCalendar();
+}
+
 const riskForm = document.getElementById("riskForm");
 
 if (riskForm) {
