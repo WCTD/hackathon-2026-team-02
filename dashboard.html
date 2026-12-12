@@ -62,10 +62,13 @@
         </section>        
 
         <section class="card tracker">
-            <h2>Daily waste tracker</h2>
-            <p>Please enter today's cafeteria numbers to calculate your school's leftover rate.</p>
+            <h2>Log a food item</h2>
+            <p>Enter a food item and the number of meals prepared and left over.</p>
 
             <form id="wasteForm">
+                <label for="foodName">Food item</label>
+                <input id="foodName" type="text" required placeholder="Example: Pizza">
+
                 <label for="prepared">Meals prepared</label>
                 <input id="prepared" type="number" min="1" required placeholder="Example: 500">
                 
