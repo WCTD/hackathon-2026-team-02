@@ -138,6 +138,21 @@ main {
   max-width: 600px;
 }
 
+.tracker .tab {
+  width: fit-content;
+}
+
+
+.dashboard-school {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard-school h2 {
+  margin: 0;
+}
 
 .tracker h2 {
   margin-top: 0;
