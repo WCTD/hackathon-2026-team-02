@@ -25,24 +25,17 @@
     </header>
 
     <main>
-      <section>
-    <h2>Select your school</h2>
-    <label for="school">School</label>
-    <select id="school">
-        <option value="argyle">Argyle High School</option>
-        <option value="ams">Argyle Middle School</option>
-        <option value="gibs">Scott Gibson Middle School (GMS) </option>
-        <option value="argylesouth">Argyle South Elementry School</option>
-        <option value="argylewest">Argyle West Elementry School</option>
-        <option value="jre">Jane Ruestman Elementry School</option>
-        <option value="hiltop">Hiltop Elementry School</option>
-    </select>
-</section>
+        <section class="card school-profile">
+            <p>YOUR SCHOOL</p>
+            <h2 id="forecastSchoolName">Set up your school in Settings to begin.</h2>
+            <a class="tab settings" href="settings.html">Edit school details</a>
+            <input id="school" type="hidden" value="">
+        </section>
         
         <section class="introduction">
             <p>FOOD DEMAND PREDICTION</p>
             <h1>Plan meals without over-preparing.</h1>
-            <p>Enter past meal demand and an estimated student count to generate a food forecast.</p>
+            <p>Forecasts use saved meal records, or recent demand counts you enter.</p>
         </section>
 
         <section class="forecast-layout">
@@ -84,7 +77,7 @@
     
                 <section id="logSection" class="card log-section">
             <h2>Log to calendar</h2>
-            <p>Records are saved in this browser for the selected school and appear on the calendar below.</p>
+            <p>Records are saved in this browser under your school profile.</p>
             <p id="logSchoolLabel"></p>
 
             <form id="logForm">
