@@ -16,6 +16,10 @@ function getSchoolName() {
   }
 }
 
+function getSchoolLogKey(schoolName = getSchoolName()) {
+  return schoolName.trim().toLowerCase() === "argyle high school" ? "argyle" : schoolName.trim();
+}
+
 const form = document.getElementById("wasteForm");
 
 if (form) {
@@ -65,10 +69,20 @@ if (forecastForm) {
   const dateInput = document.getElementById("forecastDate");
   const menuItems = document.getElementById("menuItems");
   const addMenuItemButton = document.getElementById("addMenuItem");
+  const schoolInput = document.getElementById("school");
+  const schoolName = getSchoolName();
+  const schoolHeading = document.getElementById("forecastSchoolName");
+  const forecastButton = forecastForm.querySelector('button[type="submit"]');
+  schoolInput.value = schoolName;
+  schoolHeading.textContent = schoolName || "Set up your school in Settings to begin.";
+  forecastButton.disabled = !schoolName;
+  if (!schoolName) {
+    document.getElementById("forecast-container").textContent = "Add your school name in Settings before making a forecast.";
+  }
   menuItems.querySelectorAll(".past-demand").forEach((input) => { input.required = false; });
   const initialHistoryHelp = menuItems.querySelector(".menu-item-input small");
   if (initialHistoryHelp) {
-    initialHistoryHelp.textContent = "Leave blank to use this school's saved food logs, or enter 1–7 daily counts separated by commas.";
+    initialHistoryHelp.textContent = "Leave blank to use this school's saved meal logs, or enter up to 7 recent daily counts, oldest to newest.";
   }
 
   if (dateInput) {
@@ -125,9 +139,13 @@ if (forecastForm) {
     const forecastDate = dateInput.value;
     const expectedStudents = Number(document.getElementById("expectedStudents").value);
     const forecastContainer = document.getElementById("forecast-container");
+    if (!schoolName) {
+      forecastContainer.textContent = "Add your school name in Settings before making a forecast.";
+      return;
+    }
     let schoolLogs = [];
     try {
-      const savedLogs = JSON.parse(localStorage.getItem(`wastelessLogs-${document.getElementById("school").value}`) || "[]");
+      const savedLogs = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
       if (Array.isArray(savedLogs)) schoolLogs = savedLogs;
     } catch {}
 
@@ -227,12 +245,6 @@ if (forecastForm) {
     });
   });
 
-  document.getElementById("school").addEventListener("change", function () {
-    const message = document.createElement("p");
-    message.className = "forecast-placeholder";
-    message.textContent = "School changed. Calculate a new forecast for this school.";
-    document.getElementById("forecast-container").replaceChildren(message);
-  });
 }
 
 // Make navigation buttons used as links on existing dashboard pages accessible.
@@ -270,11 +282,13 @@ if (settingsForm) {
 const logForm = document.getElementById("logForm");
 if (logForm) {
   const schoolSelect = document.getElementById("school");
+  schoolSelect.value = getSchoolName();
   const logDate = document.getElementById("logDate");
   const logMeal = document.getElementById("logMeal");
   const logPrepared = document.getElementById("logPrepared");
   const logLeftover = document.getElementById("logLeftover");
   const logMessage = document.getElementById("logMessage");
+  const logButton = logForm.querySelector('button[type="submit"]');
   const calTitle = document.getElementById("calTitle");
   const calGrid = document.getElementById("calGrid");
   const calPrev = document.getElementById("calPrev");
@@ -287,7 +301,7 @@ if (logForm) {
   let month = new Date(today.getFullYear(), today.getMonth(), 1);
 
   function storageKey() {
-    return `wastelessLogs-${schoolSelect.value}`;
+    return `wastelessLogs-${getSchoolLogKey(schoolSelect.value)}`;
   }
 
   function loadRecords() {
@@ -343,8 +357,11 @@ if (logForm) {
   }
 
   function updateSchoolLabel() {
-    const selected = schoolSelect.selectedOptions[0];
-    document.getElementById("logSchoolLabel").textContent = `Records for ${selected.textContent}`;
+    const schoolName = schoolSelect.value.trim();
+    document.getElementById("logSchoolLabel").textContent = schoolName
+      ? `Records for ${schoolName}`
+      : "Set up your school in Settings before saving meal records.";
+    logButton.disabled = !schoolName;
   }
 
   logForm.addEventListener("submit", function (event) {
@@ -376,11 +393,6 @@ if (logForm) {
     logLeftover.value = "";
   });
 
-  schoolSelect.addEventListener("change", function () {
-    records = loadRecords();
-    updateSchoolLabel();
-    renderCalendar();
-  });
   calPrev.addEventListener("click", function () {
     month.setMonth(month.getMonth() - 1);
     renderCalendar();
