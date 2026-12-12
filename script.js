@@ -110,9 +110,11 @@ if (forecastForm) {
     document.getElementById("forecast-container").textContent = "Add your school name in Settings before making a forecast.";
   }
   menuItems.querySelectorAll(".past-demand").forEach((input) => { input.required = false; });
+  const initialDemandLabel = menuItems.querySelector('label[for="pastDemand1"]');
+  if (initialDemandLabel) initialDemandLabel.textContent = "Past servings used";
   const initialHistoryHelp = menuItems.querySelector(".menu-item-input small");
   if (initialHistoryHelp) {
-    initialHistoryHelp.textContent = "Leave blank to use this school's saved meal logs, or enter up to 7 recent daily counts, oldest to newest.";
+    initialHistoryHelp.textContent = "Leave blank to calculate from saved logs (prepared minus leftovers). Otherwise enter up to 7 school days of servings used, oldest to newest; newer days count more.";
   }
 
   if (dateInput) {
@@ -147,7 +149,7 @@ if (forecastForm) {
 
     const demandLabel = document.createElement("label");
     demandLabel.htmlFor = `pastDemand${menuItemCount}`;
-    demandLabel.textContent = "Past daily demand";
+    demandLabel.textContent = "Past servings used";
 
     const demandInput = document.createElement("input");
     demandInput.id = `pastDemand${menuItemCount}`;
@@ -157,7 +159,7 @@ if (forecastForm) {
     demandInput.placeholder = "Example: 180, 195, 210, 205";
 
     const help = document.createElement("small");
-    help.textContent = "Leave blank to use this school's saved food logs, or enter 1–7 daily counts separated by commas.";
+    help.textContent = "Leave blank to calculate from saved logs (prepared minus leftovers). Otherwise enter up to 7 school days of servings used, oldest to newest; newer days count more.";
 
     fieldset.append(legend, mealLabel, mealInput, demandLabel, demandInput, help);
     menuItems.appendChild(fieldset);
@@ -226,7 +228,7 @@ if (forecastForm) {
     });
 
     if (predictions.length === 0) {
-      forecastContainer.innerHTML = '<p class="forecast-error">Enter a food item and either saved school history or 1–7 valid daily counts.</p>';
+      forecastContainer.innerHTML = '<p class="forecast-error">Add a food item and either saved meal logs or 1–7 valid daily servings-used values.</p>';
       return;
     }
 
@@ -247,7 +249,7 @@ if (forecastForm) {
       metrics.className = "forecast-metrics";
 
       const metricData = [
-        ["Past demand values", prediction.pastDemand.join(", ")],
+        ["Recent daily servings used", prediction.pastDemand.join(", ")],
         ["History source", prediction.usedLogs ? "Saved school logs" : "Entered counts"],
         ["Predicted demand", prediction.predictedDemand],
         ["Preparation buffer", `${prepBuffer}%`],
