@@ -20,6 +20,10 @@ function getSchoolLogKey(schoolName = getSchoolName()) {
   return schoolName.trim().toLowerCase() === "argyle high school" ? "argyle" : schoolName.trim();
 }
 
+function isRecordedMeal(record) {
+  return record && !record.planned && Number.isFinite(Number(record.prepared)) && Number.isFinite(Number(record.leftover));
+}
+
 const form = document.getElementById("wasteForm");
 
 if (form) {
@@ -85,7 +89,7 @@ if (dashboardSchoolName) {
     let records = [];
     try {
       const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
-      if (Array.isArray(saved)) records = saved;
+      if (Array.isArray(saved)) records = saved.filter(isRecordedMeal);
     } catch {}
 
     const totals = records.reduce((result, record) => {
@@ -195,7 +199,7 @@ if (forecastForm) {
     let schoolLogs = [];
     try {
       const savedLogs = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
-      if (Array.isArray(savedLogs)) schoolLogs = savedLogs;
+      if (Array.isArray(savedLogs)) schoolLogs = savedLogs.filter(isRecordedMeal);
     } catch {}
 
     if (!forecastDate || !Number.isInteger(expectedStudents) || expectedStudents < 1) {
@@ -290,6 +294,51 @@ if (forecastForm) {
         note.textContent = "Rough estimate: add more past days for a steadier forecast.";
         section.appendChild(note);
       }
+
+      const addDayButton = document.createElement("button");
+      addDayButton.type = "button";
+      addDayButton.textContent = "Add day to calendar";
+      const addDayMessage = document.createElement("p");
+      addDayMessage.setAttribute("aria-live", "polite");
+      addDayButton.addEventListener("click", function () {
+        const entry = {
+          date: forecastDate,
+          food: prediction.mealName,
+          prepared: prediction.recommendedPrepared,
+          planned: true
+        };
+        const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(key) || "[]");
+          const savedRecords = Array.isArray(saved) ? saved : [];
+          const alreadyRecorded = savedRecords.some((record) =>
+            !record.planned && record.date === entry.date &&
+            String(record.food || "").toLowerCase() === entry.food.toLowerCase()
+          );
+          if (alreadyRecorded) {
+            addDayMessage.textContent = "This meal is already logged for that day.";
+            return;
+          }
+
+          const existingPlan = savedRecords.findIndex((record) =>
+            record.planned && record.date === entry.date &&
+            String(record.food || "").toLowerCase() === entry.food.toLowerCase()
+          );
+          if (existingPlan >= 0) savedRecords[existingPlan] = entry;
+          else savedRecords.push(entry);
+          localStorage.setItem(key, JSON.stringify(savedRecords));
+        } catch {
+          addDayMessage.textContent = "Could not add this plan to the calendar.";
+          return;
+        }
+
+        addDayButton.disabled = true;
+        addDayButton.textContent = "Added to calendar";
+        addDayMessage.textContent = "Plan saved. Enter the actual leftovers in the calendar log after lunch to include this day in Analytics.";
+        window.dispatchEvent(new CustomEvent("wastelessPlanAdded", { detail: entry }));
+      });
+      section.append(addDayButton, addDayMessage);
       forecastContainer.appendChild(section);
     });
   });
@@ -400,13 +449,29 @@ if (logForm) {
         const food = document.createElement("strong");
         food.textContent = record.food;
         const amounts = document.createElement("span");
-        amounts.textContent = `${record.prepared} prepared / ${record.leftover} left`;
+        amounts.textContent = record.planned
+          ? `Plan: ${record.prepared} servings to prepare`
+          : `${record.prepared} prepared / ${record.leftover} left`;
         entry.append(food, amounts);
         cell.appendChild(entry);
       });
       calGrid.appendChild(cell);
     }
   }
+
+  window.addEventListener("wastelessPlanAdded", function (event) {
+    const entry = event.detail;
+    if (!entry) return;
+    records = loadRecords();
+    const savedDate = new Date(`${entry.date}T12:00:00`);
+    month = new Date(savedDate.getFullYear(), savedDate.getMonth(), 1);
+    logDate.value = entry.date;
+    logMeal.value = entry.food;
+    logPrepared.value = entry.prepared;
+    logLeftover.value = "";
+    logMessage.textContent = `Plan added for ${entry.food}. Enter leftovers after lunch to finish the record.`;
+    renderCalendar();
+  });
 
   function updateSchoolLabel() {
     const schoolName = schoolSelect.value.trim();
@@ -427,7 +492,13 @@ if (logForm) {
     }
 
     const entry = { date: logDate.value, food, prepared, leftover };
-    const updatedRecords = [...records, entry];
+    const updatedRecords = records.slice();
+    const plannedIndex = updatedRecords.findIndex((record) =>
+      record.planned && record.date === entry.date &&
+      String(record.food || "").toLowerCase() === food.toLowerCase()
+    );
+    if (plannedIndex >= 0) updatedRecords[plannedIndex] = entry;
+    else updatedRecords.push(entry);
     try {
       localStorage.setItem(storageKey(), JSON.stringify(updatedRecords));
     } catch {
@@ -594,7 +665,7 @@ if (analyticsSchool) {
     try {
       const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
       const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(saved)) records = saved;
+      if (Array.isArray(saved)) records = saved.filter(isRecordedMeal);
     } catch {}
 
     let prepared = 0;
