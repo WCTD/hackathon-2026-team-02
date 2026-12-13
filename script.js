@@ -373,7 +373,8 @@ if (forecastForm) {
       ) / weightTotal;
 
       const predictedDemand = Math.min(expectedLunches, Math.max(0, Math.round(weightedAverage)));
-      const recommendedPrepared = Math.min(expectedLunches, Math.ceil(predictedDemand * (1 + prepBuffer / 100)));
+      const bufferedDemand = Math.ceil(predictedDemand * (1 + prepBuffer / 100));
+      const recommendedPrepared = Math.min(expectedLunches, bufferedDemand);
       const average = pastDemand.reduce((sum, demand) => sum + demand, 0) / pastDemand.length;
 
       predictions.push({
@@ -385,7 +386,8 @@ if (forecastForm) {
         average,
         pastDemand,
         usedLogs: manualDemand.length === 0 && loggedDemand.length > 0,
-        usedBaseline
+        usedBaseline,
+        preparationCapped: bufferedDemand > expectedLunches
       });
     });
 
@@ -443,6 +445,11 @@ if (forecastForm) {
       } else if (prediction.pastDemand.length < 3) {
         const note = document.createElement("p");
         note.textContent = "Rough estimate: add more past days for a steadier forecast.";
+        section.appendChild(note);
+      }
+      if (prediction.preparationCapped) {
+        const note = document.createElement("p");
+        note.textContent = `The prep target is capped at ${expectedLunches} expected lunches, so the ${prepBuffer}% buffer cannot raise it above that count.`;
         section.appendChild(note);
       }
 
