@@ -36,6 +36,7 @@
 }
 
 #foodWasteChart,
+#dailyWasteTrend,
 #analyticsRecords,
 #analyticsPlans {
   display: grid;
@@ -72,6 +73,41 @@
   height: 100%;
   border-radius: inherit;
   background: #26734d;
+}
+
+.analytics-day-row {
+  display: grid;
+  grid-template-columns: minmax(58px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6ece8;
+}
+
+.analytics-day-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.analytics-day-row time {
+  color: #173f32;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.analytics-day-row > span {
+  color: #64746b;
+  font-size: 13px;
+}
+
+.analytics-day-row > strong {
+  color: #173f32;
+  white-space: nowrap;
+}
+
+.analytics-day-row .analytics-bar-track {
+  grid-column: 1 / -1;
 }
 
 .analytics-record {
