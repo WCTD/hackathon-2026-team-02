@@ -104,6 +104,41 @@
   grid-column: 1 / -1;
 }
 
+.statistics .waste-rating,
+.statistics .waste-change {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.statistics .waste-rating { font-weight: 700; }
+.statistics .waste-rating.excellent,
+.statistics .waste-change.improved { color: #26734d; }
+.statistics .waste-rating.good,
+.statistics .waste-change.neutral,
+.statistics .waste-rating.muted,
+.statistics .waste-change.muted { color: #64746b; }
+.statistics .waste-rating.high,
+.statistics .waste-change.worsened { color: #a33a30; }
+
+.national-reference {
+  margin: -10px 0 30px;
+  padding: 16px 20px;
+  border-left: 4px solid #26734d;
+  border-radius: 8px;
+  background: #e8f0e9;
+  color: #20352b;
+}
+
+.national-reference p {
+  margin: 6px 0 0;
+  color: #52675b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.national-reference a { color: #1b593a; }
+
 @media (max-width: 700px) {
   .analytics-school {
     align-items: flex-start;

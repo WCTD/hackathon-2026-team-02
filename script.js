@@ -710,6 +710,8 @@ if (analyticsSchool) {
   const preparedTotal = document.getElementById("analyticsPrepared");
   const leftoverTotal = document.getElementById("analyticsLeftover");
   const wasteTotal = document.getElementById("analyticsWaste");
+  const wasteRating = document.getElementById("analyticsWasteRating");
+  const wasteChange = document.getElementById("analyticsWasteChange");
   const foodWasteChart = document.getElementById("foodWasteChart");
   const analyticsRecords = document.getElementById("analyticsRecords");
   const analyticsPlans = document.getElementById("analyticsPlans");
@@ -754,6 +756,10 @@ if (analyticsSchool) {
       preparedTotal.textContent = "—";
       leftoverTotal.textContent = "—";
       wasteTotal.textContent = "—";
+      wasteRating.textContent = "Set up a school to get a rating.";
+      wasteRating.className = "waste-rating muted";
+      wasteChange.textContent = "No comparison yet.";
+      wasteChange.className = "waste-change muted";
       foodWasteChart.textContent = "Add your school name in Settings, then log meals to see trends.";
       analyticsPlans.textContent = "Set up your school to see planned meals.";
       analyticsRecords.textContent = "Saved meal records will appear here.";
@@ -761,7 +767,8 @@ if (analyticsSchool) {
     }
 
     const selectedMonth = analyticsMonth ? analyticsMonth.value : "";
-    const monthRecords = readSchoolRecords().filter((record) =>
+    const allRecords = readSchoolRecords();
+    const monthRecords = allRecords.filter((record) =>
       !selectedMonth || String(record.date || "").startsWith(selectedMonth)
     );
     const plannedRecords = monthRecords.filter((record) => record.planned);
@@ -805,11 +812,48 @@ if (analyticsSchool) {
       foods.set(key, food);
     });
 
+    const currentWasteRate = prepared ? (leftover / prepared) * 100 : 0;
+    const comparisonMonth = selectedMonth || `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+    const [comparisonYear, comparisonMonthNumber] = comparisonMonth.split("-").map(Number);
+    const previousDate = new Date(comparisonYear, comparisonMonthNumber - 2, 1);
+    const previousMonth = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}`;
+    const previousLabel = previousDate.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+    const previousRecords = allRecords.filter((record) =>
+      isRecordedMeal(record) && String(record.date || "").startsWith(previousMonth)
+    );
+    const previousTotals = previousRecords.reduce((totals, record) => {
+      totals.prepared += Number(record.prepared) || 0;
+      totals.leftover += Number(record.leftover) || 0;
+      return totals;
+    }, { prepared: 0, leftover: 0 });
+
     preparedTotal.textContent = records.length ? prepared.toLocaleString() : "—";
     leftoverTotal.textContent = records.length ? leftover.toLocaleString() : "—";
     wasteTotal.textContent = records.length
-      ? `${prepared ? ((leftover / prepared) * 100).toFixed(1) : 0}%`
+      ? `${currentWasteRate.toFixed(1)}%`
       : "—";
+    if (!records.length) {
+      wasteRating.textContent = "Log meals to get a rating.";
+      wasteRating.className = "waste-rating muted";
+      wasteChange.textContent = "No comparison yet.";
+      wasteChange.className = "waste-change muted";
+    } else {
+      wasteRating.textContent = currentWasteRate < 10
+        ? "Excellent"
+        : currentWasteRate < 20 ? "Good" : "Needs attention";
+      wasteRating.className = `waste-rating ${currentWasteRate < 10 ? "excellent" : currentWasteRate < 20 ? "good" : "high"}`;
+
+      if (previousRecords.length && previousTotals.prepared) {
+        const previousWasteRate = (previousTotals.leftover / previousTotals.prepared) * 100;
+        const change = currentWasteRate - previousWasteRate;
+        const sign = change > 0 ? "+" : change < 0 ? "−" : "";
+        wasteChange.textContent = `${sign}${Math.abs(change).toFixed(1)} percentage points vs ${previousLabel}`;
+        wasteChange.className = `waste-change ${change < 0 ? "improved" : change > 0 ? "worsened" : "neutral"}`;
+      } else {
+        wasteChange.textContent = `No ${previousLabel} data to compare.`;
+        wasteChange.className = "waste-change muted";
+      }
+    }
     foodWasteChart.replaceChildren();
     analyticsRecords.replaceChildren();
 
