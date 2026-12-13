@@ -464,7 +464,7 @@ footer {
   display: none;
 }
 
-.topbar .tabs .tab.demand-forecast {
+.topbar .tabs .tab.active {
   background: #c6efcf;
   color: #173f32;
   font-weight: 700;
@@ -476,7 +476,7 @@ footer {
   background: rgba(255, 255, 255, 0.1);
 }
 
-.topbar .tabs .tab.demand-forecast:hover {
+.topbar .tabs .tab.active:hover {
   background: #def6e3;
 }
 
