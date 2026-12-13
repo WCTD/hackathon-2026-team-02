@@ -508,6 +508,15 @@ document.querySelectorAll(".topbar .tabs").forEach((nav) => {
   else nav.appendChild(planLink);
 });
 
+const currentPage = window.location.pathname.split("/").pop() || "index.html";
+document.querySelectorAll(".topbar .tabs .tab[href]").forEach((tab) => {
+  const targetPage = new URL(tab.href, window.location.href).pathname.split("/").pop();
+  const isCurrentPage = targetPage === currentPage;
+  tab.classList.toggle("active", isCurrentPage);
+  if (isCurrentPage) tab.setAttribute("aria-current", "page");
+  else tab.removeAttribute("aria-current");
+});
+
 document.querySelectorAll(".tab[href]").forEach((tab) => {
   tab.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
