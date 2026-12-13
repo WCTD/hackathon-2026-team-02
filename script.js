@@ -230,10 +230,10 @@ if (forecastForm) {
   });
   menuItems.querySelectorAll(".past-demand").forEach((input) => { input.required = false; });
   const initialDemandLabel = menuItems.querySelector('label[for="pastDemand1"]');
-  if (initialDemandLabel) initialDemandLabel.textContent = "Past servings used";
+  if (initialDemandLabel) initialDemandLabel.textContent = "Past servings used (optional)";
   const initialHistoryHelp = menuItems.querySelector(".menu-item-input small");
   if (initialHistoryHelp) {
-    initialHistoryHelp.textContent = "Leave blank to calculate from saved logs (prepared minus leftovers). Otherwise enter up to 7 school days of servings used, oldest to newest; newer days count more.";
+    initialHistoryHelp.textContent = "Enter up to 7 days of servings used, oldest to newest. Leave blank to use saved records; if none exist, WasteLess uses your typical lunch count as a first-week estimate.";
   }
 
   if (dateInput) {
@@ -284,7 +284,7 @@ if (forecastForm) {
 
     const demandLabel = document.createElement("label");
     demandLabel.htmlFor = `pastDemand${menuItemCount}`;
-    demandLabel.textContent = "Past servings used";
+    demandLabel.textContent = "Past servings used (optional)";
 
     const demandInput = document.createElement("input");
     demandInput.id = `pastDemand${menuItemCount}`;
@@ -294,7 +294,7 @@ if (forecastForm) {
     demandInput.placeholder = "Example: 180, 195, 210, 205";
 
     const help = document.createElement("small");
-    help.textContent = "Leave blank to calculate from saved logs (prepared minus leftovers). Otherwise enter up to 7 school days of servings used, oldest to newest; newer days count more.";
+    help.textContent = "Enter up to 7 days of servings used, oldest to newest. Leave blank to use saved records; if none exist, WasteLess uses your typical lunch count as a first-week estimate.";
 
     fieldset.append(legend, dayLabel, daySelect, mealLabel, mealInput, demandLabel, demandInput, help);
     menuItems.appendChild(fieldset);
@@ -356,7 +356,8 @@ if (forecastForm) {
         .sort((a, b) => a.date.localeCompare(b.date))
         .slice(-7)
         .map((record) => record.prepared - record.leftover);
-      const pastDemand = manualDemand.length ? manualDemand : loggedDemand;
+      const usedBaseline = demandText.length === 0 && loggedDemand.length === 0;
+      const pastDemand = manualDemand.length ? manualDemand : loggedDemand.length ? loggedDemand : usedBaseline ? [expectedLunches] : [];
 
       if (!mealName) return;
       if (pastDemand.length < 1 || pastDemand.length > 7 || manualDemand.length !== demandValues.length) {
@@ -383,7 +384,8 @@ if (forecastForm) {
         recommendedPrepared,
         average,
         pastDemand,
-        usedLogs: manualDemand.length === 0 && loggedDemand.length > 0
+        usedLogs: manualDemand.length === 0 && loggedDemand.length > 0,
+        usedBaseline
       });
     });
 
@@ -415,12 +417,12 @@ if (forecastForm) {
       metrics.className = "forecast-metrics";
 
       const metricData = [
-        ["Recent servings used", prediction.pastDemand.join(", ")],
-        ["Estimate based on", prediction.usedLogs ? `${prediction.pastDemand.length} saved meal records` : `${prediction.pastDemand.length} entered values`],
+        ["Recent servings used", prediction.usedBaseline ? "No history yet" : prediction.pastDemand.join(", ")],
+        ["Estimate based on", prediction.usedBaseline ? `${expectedLunches} typical lunches` : prediction.usedLogs ? `${prediction.pastDemand.length} saved meal records` : `${prediction.pastDemand.length} entered values`],
         ["Predicted demand", prediction.predictedDemand],
         ["Preparation buffer", `${prepBuffer}%`],
         ["Recommended prepared", prediction.recommendedPrepared],
-        ["Historical average", Math.round(prediction.average)]
+        ["Historical average", prediction.usedBaseline ? "Not available" : Math.round(prediction.average)]
       ];
 
       metricData.forEach(([label, value]) => {
@@ -434,7 +436,11 @@ if (forecastForm) {
       });
 
       section.append(date, title, metrics);
-      if (prediction.pastDemand.length < 3) {
+      if (prediction.usedBaseline) {
+        const note = document.createElement("p");
+        note.textContent = "First-week estimate based on typical lunches, not this meal’s history. Update it with actual results as you log meals.";
+        section.appendChild(note);
+      } else if (prediction.pastDemand.length < 3) {
         const note = document.createElement("p");
         note.textContent = "Rough estimate: add more past days for a steadier forecast.";
         section.appendChild(note);
