@@ -27,13 +27,17 @@
         <section class="introduction">
             <p>MEAL RECORDS</p>
             <h1>See what comes back.</h1>
-            <p>Review meal records and waste trends for your saved school profile. Records stay in this browser.</p>
+            <p>Choose a month to review meal totals, waste by food, and the days that make up the trend.</p>
         </section>
 
         <section class="card analytics-school">
             <div>
                 <p>YOUR SCHOOL</p>
                 <h2 id="analyticsSchoolName">Set up your school in Settings to begin.</h2>
+            </div>
+            <div>
+                <label for="analyticsMonth">Month to review</label>
+                <select id="analyticsMonth" aria-label="Month to review"></select>
             </div>
             <a class="tab settings" href="settings.html">Edit school details</a>
             <input id="analyticsSchool" type="hidden" value="">
