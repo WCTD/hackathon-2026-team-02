@@ -841,6 +841,7 @@ if (analyticsSchool) {
   const wasteRating = document.getElementById("analyticsWasteRating");
   const wasteChange = document.getElementById("analyticsWasteChange");
   const foodWasteChart = document.getElementById("foodWasteChart");
+  const dailyWasteTrend = document.getElementById("dailyWasteTrend");
   const analyticsRecords = document.getElementById("analyticsRecords");
   const analyticsPlans = document.getElementById("analyticsPlans");
   const analyticsMonth = document.getElementById("analyticsMonth");
@@ -889,6 +890,7 @@ if (analyticsSchool) {
       wasteChange.textContent = "No comparison yet.";
       wasteChange.className = "waste-change muted";
       foodWasteChart.textContent = "Add your school name in Settings, then log meals to see trends.";
+      dailyWasteTrend.textContent = "Set up a school to see daily waste.";
       analyticsPlans.textContent = "Set up your school to see planned meals.";
       analyticsRecords.textContent = "Saved meal records will appear here.";
       return;
@@ -983,10 +985,12 @@ if (analyticsSchool) {
       }
     }
     foodWasteChart.replaceChildren();
+    dailyWasteTrend.replaceChildren();
     analyticsRecords.replaceChildren();
 
     if (!records.length) {
       foodWasteChart.textContent = "No completed meal records for this month yet.";
+      dailyWasteTrend.textContent = "No completed meal records for this month yet.";
       analyticsRecords.textContent = "Save actual leftovers after service to see this month's statistics.";
       return;
     }
@@ -1009,6 +1013,45 @@ if (analyticsSchool) {
         track.appendChild(bar);
         row.append(label, value, track);
         foodWasteChart.appendChild(row);
+      });
+
+    const dailyTotals = new Map();
+    records.forEach((record) => {
+      const date = String(record.date || "");
+      if (!date) return;
+      const totals = dailyTotals.get(date) || { prepared: 0, leftover: 0 };
+      totals.prepared += Number(record.prepared) || 0;
+      totals.leftover += Number(record.leftover) || 0;
+      dailyTotals.set(date, totals);
+    });
+
+    Array.from(dailyTotals.entries())
+      .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+      .forEach(([date, totals]) => {
+        const rate = totals.prepared ? (totals.leftover / totals.prepared) * 100 : 0;
+        const row = document.createElement("div");
+        row.className = "analytics-day-row";
+        const day = document.createElement("time");
+        day.dateTime = date;
+        day.textContent = new Date(`${date}T12:00:00`).toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric"
+        });
+        const amount = document.createElement("span");
+        amount.textContent = `${totals.leftover.toLocaleString()} / ${totals.prepared.toLocaleString()} servings left over`;
+        const percentage = document.createElement("strong");
+        percentage.textContent = `${rate.toFixed(1)}%`;
+        const track = document.createElement("div");
+        track.className = "analytics-bar-track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", `${rate.toFixed(1)}% of servings left over`);
+        const bar = document.createElement("span");
+        bar.className = "analytics-bar";
+        bar.style.width = `${Math.min(rate, 100)}%`;
+        track.appendChild(bar);
+        row.append(day, amount, percentage, track);
+        dailyWasteTrend.appendChild(row);
       });
 
     records.slice()
