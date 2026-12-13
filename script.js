@@ -106,15 +106,26 @@ if (forecastForm) {
   const menuItems = document.getElementById("menuItems");
   const addMenuItemButton = document.getElementById("addMenuItem");
   const schoolInput = document.getElementById("school");
-  const schoolName = getSchoolName();
+  let schoolName = getSchoolName();
   const schoolHeading = document.getElementById("forecastSchoolName");
   const forecastButton = forecastForm.querySelector('button[type="submit"]');
-  schoolInput.value = schoolName;
-  schoolHeading.textContent = schoolName || "Set up your school in Settings to begin.";
-  forecastButton.disabled = !schoolName;
-  if (!schoolName) {
-    document.getElementById("forecast-container").textContent = "Add your school name in Settings before making a forecast.";
+  const forecastContainer = document.getElementById("forecast-container");
+  function refreshSchoolName() {
+    schoolName = getSchoolName();
+    schoolInput.value = schoolName;
+    schoolHeading.textContent = schoolName || "Set up your school in Settings to begin.";
+    forecastButton.disabled = !schoolName;
+    if (!schoolName) {
+      forecastContainer.textContent = "Add your school name in Settings before making a forecast.";
+    } else if (forecastContainer.textContent.startsWith("Add your school name in Settings")) {
+      forecastContainer.innerHTML = '<p class="forecast-placeholder">Your forecast will appear here.</p>';
+    }
   }
+  refreshSchoolName();
+  window.addEventListener("pageshow", refreshSchoolName);
+  window.addEventListener("storage", (event) => {
+    if (event.key === "wastelessSchoolName") refreshSchoolName();
+  });
   menuItems.querySelectorAll(".past-demand").forEach((input) => { input.required = false; });
   const initialDemandLabel = menuItems.querySelector('label[for="pastDemand1"]');
   if (initialDemandLabel) initialDemandLabel.textContent = "Past servings used";
@@ -310,7 +321,10 @@ if (settingsForm) {
     try {
       localStorage.setItem("wastelessSchoolName", schoolName);
       localStorage.setItem("wastelessPrepBuffer", String(value));
-      settingsMessage.textContent = `Saved settings for ${schoolName}. Future forecasts will add ${value}%.`;
+      settingsMessage.textContent = `Saved settings for ${schoolName}. Returning to Demand Forecast…`;
+      window.setTimeout(() => {
+        window.location.href = "forecast.html";
+      }, 900);
     } catch {
       settingsMessage.textContent = "Could not save settings in this browser.";
     }
