@@ -1075,3 +1075,12 @@ if (analyticsSchool) {
   if (analyticsMonth) analyticsMonth.addEventListener("change", updateAnalytics);
   updateAnalytics();
 }
+
+
+document.querySelectorAll('.tabs .tab').forEach(link => {
+  const page = link.getAttribute('href');
+  if (page === location.pathname.split('/').pop()) {
+    link.classList.add('active');
+    link.setAttribute('aria-current', 'page');
+  }
+});
