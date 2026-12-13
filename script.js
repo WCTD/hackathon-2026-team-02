@@ -8,9 +8,28 @@ function getPreparationBuffer() {
   }
 }
 
+function getTypicalLunchCount() {
+  try {
+    const attendance = Number(localStorage.getItem("wastelessDailyAttendance"));
+    const participation = Number(localStorage.getItem("wastelessLunchParticipation"));
+    if (!Number.isInteger(attendance) || attendance < 1 || !Number.isInteger(participation) || participation < 1 || participation > 100) return "";
+    return Math.max(1, Math.round(attendance * participation / 100));
+  } catch {
+    return "";
+  }
+}
+
 function getSchoolName() {
   try {
     return localStorage.getItem("wastelessSchoolName") || "";
+  } catch {
+    return "";
+  }
+}
+
+function getSavedSetting(key) {
+  try {
+    return localStorage.getItem(key) || "";
   } catch {
     return "";
   }
@@ -147,6 +166,9 @@ if (forecastForm) {
     monday.setDate(monday.getDate() + ((8 - monday.getDay()) % 7 || 7));
     dateInput.value = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
   }
+  const expectedLunchesInput = document.getElementById("expectedStudents");
+  const typicalLunchCount = getTypicalLunchCount();
+  if (typicalLunchCount) expectedLunchesInput.value = typicalLunchCount;
 
   let menuItemCount = 1;
 
@@ -221,7 +243,7 @@ if (forecastForm) {
     weekPlanMessage.textContent = "";
 
     const forecastDate = dateInput.value;
-    const expectedStudents = Number(document.getElementById("expectedStudents").value);
+    const expectedLunches = Number(document.getElementById("expectedStudents").value);
     const forecastContainer = document.getElementById("forecast-container");
     if (!schoolName) {
       forecastContainer.textContent = "Add your school name in Settings before making a forecast.";
@@ -233,8 +255,8 @@ if (forecastForm) {
       if (Array.isArray(savedLogs)) schoolLogs = savedLogs.filter(isRecordedMeal);
     } catch {}
 
-    if (!forecastDate || new Date(`${forecastDate}T12:00:00`).getDay() !== 1 || !Number.isInteger(expectedStudents) || expectedStudents < 1) {
-      forecastContainer.innerHTML = '<p class="forecast-error">Choose a Monday and enter a valid expected student count.</p>';
+    if (!forecastDate || new Date(`${forecastDate}T12:00:00`).getDay() !== 1 || !Number.isInteger(expectedLunches) || expectedLunches < 1) {
+      forecastContainer.innerHTML = '<p class="forecast-error">Choose a Monday and enter a valid expected lunch count.</p>';
       return;
     }
 
@@ -273,8 +295,8 @@ if (forecastForm) {
         0
       ) / weightTotal;
 
-      const predictedDemand = Math.min(expectedStudents, Math.max(0, Math.round(weightedAverage)));
-      const recommendedPrepared = Math.min(expectedStudents, Math.ceil(predictedDemand * (1 + prepBuffer / 100)));
+      const predictedDemand = Math.min(expectedLunches, Math.max(0, Math.round(weightedAverage)));
+      const recommendedPrepared = Math.min(expectedLunches, Math.ceil(predictedDemand * (1 + prepBuffer / 100)));
       const average = pastDemand.reduce((sum, demand) => sum + demand, 0) / pastDemand.length;
 
       predictions.push({
@@ -317,8 +339,8 @@ if (forecastForm) {
       metrics.className = "forecast-metrics";
 
       const metricData = [
-        ["Recent daily servings used", prediction.pastDemand.join(", ")],
-        ["History source", prediction.usedLogs ? "Saved school logs" : "Entered counts"],
+        ["Recent servings used", prediction.pastDemand.join(", ")],
+        ["Estimate based on", prediction.usedLogs ? `${prediction.pastDemand.length} saved meal records` : `${prediction.pastDemand.length} entered values`],
         ["Predicted demand", prediction.predictedDemand],
         ["Preparation buffer", `${prepBuffer}%`],
         ["Recommended prepared", prediction.recommendedPrepared],
@@ -421,18 +443,26 @@ document.querySelectorAll(".tab[href]").forEach((tab) => {
 const settingsForm = document.getElementById("settingsForm");
 if (settingsForm) {
   const schoolNameInput = document.getElementById("schoolName");
+  const attendanceInput = document.getElementById("dailyAttendance");
+  const participationInput = document.getElementById("lunchParticipation");
   const bufferInput = document.getElementById("prepBuffer");
   const settingsMessage = document.getElementById("settingsMessage");
   schoolNameInput.value = getSchoolName();
+  attendanceInput.value = getSavedSetting("wastelessDailyAttendance");
+  participationInput.value = getSavedSetting("wastelessLunchParticipation");
   bufferInput.value = getPreparationBuffer();
 
   settingsForm.addEventListener("submit", function (event) {
     event.preventDefault();
     const schoolName = schoolNameInput.value.trim();
+    const attendance = Number(attendanceInput.value);
+    const participation = Number(participationInput.value);
     const value = Number(bufferInput.value);
-    if (!schoolName || !Number.isInteger(value) || value < 0 || value > 25) return;
+    if (!schoolName || !Number.isInteger(attendance) || attendance < 1 || attendance > 100000 || !Number.isInteger(participation) || participation < 1 || participation > 100 || !Number.isInteger(value) || value < 0 || value > 25) return;
     try {
       localStorage.setItem("wastelessSchoolName", schoolName);
+      localStorage.setItem("wastelessDailyAttendance", String(attendance));
+      localStorage.setItem("wastelessLunchParticipation", String(participation));
       localStorage.setItem("wastelessPrepBuffer", String(value));
       settingsMessage.textContent = `Saved settings for ${schoolName}. Returning to Demand Forecast…`;
       window.setTimeout(() => {

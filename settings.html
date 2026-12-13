@@ -26,13 +26,21 @@
         <section class="introduction">
             <p>SETTINGS</p>
             <h1>Set up your school.</h1>
-            <p>Enter your school name and set the extra servings used in forecasts.</p>
+            <p>Set your school’s usual lunch counts once. You can adjust the forecast for a specific week.</p>
         </section>
 
         <section class="card tracker">
             <form id="settingsForm">
                 <label for="schoolName">School name</label>
                 <input id="schoolName" type="text" maxlength="100" placeholder="Example: Flower Mound High School" required>
+
+                <label for="dailyAttendance">Typical daily attendance</label>
+                <input id="dailyAttendance" type="number" min="1" max="100000" step="1" placeholder="Example: 1200" required>
+                <p>Use students usually present, not total enrollment.</p>
+
+                <label for="lunchParticipation">Typical lunch participation (%)</label>
+                <input id="lunchParticipation" type="number" min="1" max="100" step="1" placeholder="Example: 65" required>
+                <p>Forecasts use attendance × participation to prefill expected lunches.</p>
 
                 <label for="prepBuffer">Extra servings (%)</label>
                 <input id="prepBuffer" type="number" min="0" max="25" step="1" value="5" required>
