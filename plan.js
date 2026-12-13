@@ -112,6 +112,7 @@ if (planDays) {
     weekStart.setDate(weekStart.getDate() + 7);
     renderWeek();
   });
+  document.getElementById("printPlan").addEventListener("click", () => window.print());
   window.addEventListener("pageshow", renderWeek);
   renderWeek();
 }
