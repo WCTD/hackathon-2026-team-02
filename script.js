@@ -648,8 +648,41 @@ if (analyticsSchool) {
   const wasteTotal = document.getElementById("analyticsWaste");
   const foodWasteChart = document.getElementById("foodWasteChart");
   const analyticsRecords = document.getElementById("analyticsRecords");
+  const analyticsMonth = document.getElementById("analyticsMonth");
   analyticsSchool.value = getSchoolLogKey(schoolName);
   analyticsSchoolName.textContent = schoolName || "Set up your school in Settings to begin.";
+
+  function readAnalyticsRecords() {
+    try {
+      const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
+      const saved = JSON.parse(localStorage.getItem(key) || "[]");
+      return Array.isArray(saved) ? saved.filter(isRecordedMeal) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  if (analyticsMonth) {
+    const now = new Date();
+    const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const months = Array.from(new Set(readAnalyticsRecords()
+      .map((record) => String(record.date || "").slice(0, 7))
+      .filter((month) => month.length === 7 && month[4] === "-")))
+      .sort((a, b) => b.localeCompare(a));
+    if (!months.length) months.push(currentMonth);
+
+    months.forEach((month) => {
+      const option = document.createElement("option");
+      option.value = month;
+      option.textContent = new Date(`${month}-01T12:00:00`).toLocaleDateString(undefined, {
+        month: "long",
+        year: "numeric"
+      });
+      analyticsMonth.appendChild(option);
+    });
+    analyticsMonth.value = months.includes(currentMonth) ? currentMonth : months[0];
+    analyticsMonth.disabled = !schoolName;
+  }
 
   function updateAnalytics() {
     if (!schoolName) {
@@ -661,12 +694,10 @@ if (analyticsSchool) {
       return;
     }
 
-    let records = [];
-    try {
-      const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
-      const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(saved)) records = saved.filter(isRecordedMeal);
-    } catch {}
+    const selectedMonth = analyticsMonth ? analyticsMonth.value : "";
+    const records = readAnalyticsRecords().filter((record) =>
+      !selectedMonth || String(record.date || "").startsWith(selectedMonth)
+    );
 
     let prepared = 0;
     let leftover = 0;
@@ -735,5 +766,6 @@ if (analyticsSchool) {
       });
   }
 
+  if (analyticsMonth) analyticsMonth.addEventListener("change", updateAnalytics);
   updateAnalytics();
 }
