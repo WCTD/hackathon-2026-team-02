@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Plan | WasteLess</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="plan.css">
+    <script src="script.js" defer></script>
+    <script src="plan.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <a href="index.html" class="brand-link"><h1>WasteLess</h1></a>
+            <p class="slogan">School meals, planned well.</p>
+        </div>
+        <nav class="tabs" aria-label="Main navigation">
+            <a class="tab dashboard" href="dashboard.html">Dashboard</a>
+            <a class="tab demand-forecast" href="forecast.html">Demand Forecast</a>
+            <a class="tab smart-risk-alert" href="smart-risk.html">Smart Risk Alert</a>
+            <a class="tab analytics" href="analytics.html">Analytics</a>
+            <a class="tab settings" href="settings.html">Settings</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="introduction">
+            <p>WEEK AT A GLANCE</p>
+            <h1>Your meal plan</h1>
+            <p>See what each day calls for. After lunch, enter the leftovers to keep your records up to date.</p>
+        </section>
+
+        <section class="card plan-school">
+            <div>
+                <p>YOUR SCHOOL</p>
+                <h2 id="planSchoolName">Set up your school in Settings to begin.</h2>
+            </div>
+            <a class="tab settings" href="settings.html">Edit school details</a>
+        </section>
+
+        <section class="plan-week-controls" aria-label="Choose week">
+            <button id="previousWeek" type="button" aria-label="Previous week">&larr;</button>
+            <h2 id="planWeekLabel"></h2>
+            <button id="nextWeek" type="button" aria-label="Next week">&rarr;</button>
+        </section>
+
+        <div id="planDays" class="plan-days" aria-live="polite"></div>
+    </main>
+
+    <footer>
+        <p>WasteLess - Helping schools make smarter food decisions.<br><br><a class="about-us" href="about.html">About us</a></p>
+    </footer>
+</body>
+</html>

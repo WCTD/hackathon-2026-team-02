@@ -36,7 +36,8 @@
 }
 
 #foodWasteChart,
-#analyticsRecords {
+#analyticsRecords,
+#analyticsPlans {
   display: grid;
   gap: 12px;
   color: #64746b;

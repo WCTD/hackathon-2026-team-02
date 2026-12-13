@@ -346,6 +346,19 @@ if (forecastForm) {
 }
 
 // Make navigation buttons used as links on existing dashboard pages accessible.
+document.querySelectorAll(".topbar .tabs").forEach((nav) => {
+  if (nav.querySelector('a[href="plan.html"]')) return;
+  const planLink = document.createElement("a");
+  planLink.className = "tab plan";
+  planLink.href = "plan.html";
+  planLink.textContent = "Plan";
+  if (window.location.pathname.endsWith("/plan.html")) planLink.setAttribute("aria-current", "page");
+  const forecastLink = nav.querySelector('a[href="forecast.html"]');
+  if (forecastLink && window.location.pathname.endsWith("/plan.html")) forecastLink.classList.remove("demand-forecast");
+  if (forecastLink) forecastLink.after(planLink);
+  else nav.appendChild(planLink);
+});
+
 document.querySelectorAll(".tab[href]").forEach((tab) => {
   tab.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
@@ -648,15 +661,16 @@ if (analyticsSchool) {
   const wasteTotal = document.getElementById("analyticsWaste");
   const foodWasteChart = document.getElementById("foodWasteChart");
   const analyticsRecords = document.getElementById("analyticsRecords");
+  const analyticsPlans = document.getElementById("analyticsPlans");
   const analyticsMonth = document.getElementById("analyticsMonth");
   analyticsSchool.value = getSchoolLogKey(schoolName);
   analyticsSchoolName.textContent = schoolName || "Set up your school in Settings to begin.";
 
-  function readAnalyticsRecords() {
+  function readSchoolRecords() {
     try {
       const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
       const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      return Array.isArray(saved) ? saved.filter(isRecordedMeal) : [];
+      return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
     }
@@ -665,7 +679,7 @@ if (analyticsSchool) {
   if (analyticsMonth) {
     const now = new Date();
     const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    const months = Array.from(new Set(readAnalyticsRecords()
+    const months = Array.from(new Set(readSchoolRecords()
       .map((record) => String(record.date || "").slice(0, 7))
       .filter((month) => month.length === 7 && month[4] === "-")))
       .sort((a, b) => b.localeCompare(a));
@@ -690,14 +704,38 @@ if (analyticsSchool) {
       leftoverTotal.textContent = "—";
       wasteTotal.textContent = "—";
       foodWasteChart.textContent = "Add your school name in Settings, then log meals to see trends.";
+      analyticsPlans.textContent = "Set up your school to see planned meals.";
       analyticsRecords.textContent = "Saved meal records will appear here.";
       return;
     }
 
     const selectedMonth = analyticsMonth ? analyticsMonth.value : "";
-    const records = readAnalyticsRecords().filter((record) =>
+    const monthRecords = readSchoolRecords().filter((record) =>
       !selectedMonth || String(record.date || "").startsWith(selectedMonth)
     );
+    const plannedRecords = monthRecords.filter((record) => record.planned);
+    const records = monthRecords.filter(isRecordedMeal);
+
+    analyticsPlans.replaceChildren();
+    if (!plannedRecords.length) {
+      analyticsPlans.textContent = "No planned meals for this month.";
+    } else {
+      plannedRecords.slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+        .forEach((record) => {
+          const row = document.createElement("div");
+          row.className = "analytics-record";
+          const food = document.createElement("strong");
+          food.textContent = record.food;
+          const date = document.createElement("time");
+          date.dateTime = record.date;
+          date.textContent = new Date(`${record.date}T12:00:00`).toLocaleDateString();
+          const amount = document.createElement("span");
+          amount.textContent = `Plan: ${record.prepared} servings to prepare`;
+          row.append(food, date, amount);
+          analyticsPlans.appendChild(row);
+        });
+    }
 
     let prepared = 0;
     let leftover = 0;
@@ -716,15 +754,17 @@ if (analyticsSchool) {
       foods.set(key, food);
     });
 
-    preparedTotal.textContent = prepared.toLocaleString();
-    leftoverTotal.textContent = leftover.toLocaleString();
-    wasteTotal.textContent = `${prepared ? ((leftover / prepared) * 100).toFixed(1) : 0}%`;
+    preparedTotal.textContent = records.length ? prepared.toLocaleString() : "—";
+    leftoverTotal.textContent = records.length ? leftover.toLocaleString() : "—";
+    wasteTotal.textContent = records.length
+      ? `${prepared ? ((leftover / prepared) * 100).toFixed(1) : 0}%`
+      : "—";
     foodWasteChart.replaceChildren();
     analyticsRecords.replaceChildren();
 
     if (!records.length) {
-      foodWasteChart.textContent = "No meal records for this school yet.";
-      analyticsRecords.textContent = "No meal records for this school yet.";
+      foodWasteChart.textContent = "No completed meal records for this month yet.";
+      analyticsRecords.textContent = "Save actual leftovers after service to see this month's statistics.";
       return;
     }
 
