@@ -4,37 +4,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Get started | WasteLess</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="auth.css">
 </head>
 <body>
-    <header class="topbar home-header">
-        <div class="brand">
-            <a href="index.html" class="brand-link"><h1>WasteLess</h1></a>
-            <p class="slogan">School meals, planned well.</p>
-        </div>
-        <nav class="tabs" aria-label="Main navigation">
-            <a class="tab" href="index.html">Home</a>
-        </nav>
-    </header>
+    <main class="auth-page">
+        <section class="auth-card">
+            <a class="auth-brand" href="index.html" aria-label="WasteLess home">W</a>
+            <h1>Sign in to <span>WasteLess</span></h1>
 
-    <main class="home-main">
-        <section class="home-hero">
-            <div>
-                <p class="home-label">GET STARTED</p>
-                <h2>How would you like to use WasteLess?</h2>
-                <p class="home-lede">Set up your school once to save its usual lunch counts, or skip setup and look around as a guest.</p>
-            </div>
-            <div class="home-example">
-                <p class="home-example-title">Choose an option</p>
-                <h3>Create a school profile</h3>
-                <p>Add your school name, typical attendance, and lunch participation to get started.</p>
-                <a class="home-button" href="settings.html">Sign up</a>
-                <hr>
-                <h3>Just here for the demo?</h3>
-                <p>Open the app without creating a profile.</p>
-                <a class="home-button" href="dashboard.html">Sign in as guest</a>
-                <small>School settings and meal records stay in this browser. Email and password accounts are not enabled in this demo.</small>
-            </div>
+            <button id="googleSignIn" class="auth-google" type="button">G&nbsp;&nbsp; Sign in with Google</button>
+            <div class="auth-divider"><span>or</span></div>
+
+            <form id="emailAuthForm">
+                <label for="authEmail">Email</label>
+                <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+
+                <label for="authPassword">Password</label>
+                <input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+
+                <div class="auth-actions">
+                    <button id="emailSignIn" type="button">Sign in</button>
+                    <button id="emailRegister" class="auth-register" type="button">Register</button>
+                </div>
+                <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <a class="auth-guest" href="dashboard.html">Continue as guest</a>
+            <a class="auth-home" href="index.html">← Back to WasteLess</a>
+            <small>School settings can be changed after signing in.</small>
         </section>
     </main>
 </body>
