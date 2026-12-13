@@ -1,6 +1,6 @@
 function getPreparationBuffer() {
   try {
-    const saved = localStorage.getItem("wastelessPrepBuffer");
+    const saved = localStorage.getItem("EcoPortionPrepBuffer");
     const value = Number(saved);
     return saved !== null && Number.isInteger(value) && value >= 0 && value <= 25 ? value : 5;
   } catch {
@@ -10,8 +10,8 @@ function getPreparationBuffer() {
 
 function getTypicalLunchCount() {
   try {
-    const attendance = Number(localStorage.getItem("wastelessDailyAttendance"));
-    const participation = Number(localStorage.getItem("wastelessLunchParticipation"));
+    const attendance = Number(localStorage.getItem("EcoPortionDailyAttendance"));
+    const participation = Number(localStorage.getItem("EcoPortionLunchParticipation"));
     if (!Number.isInteger(attendance) || attendance < 1 || !Number.isInteger(participation) || participation < 1 || participation > 100) return "";
     return Math.max(1, Math.round(attendance * participation / 100));
   } catch {
@@ -21,7 +21,7 @@ function getTypicalLunchCount() {
 
 function getSchoolName() {
   try {
-    return localStorage.getItem("wastelessSchoolName") || "";
+    return localStorage.getItem("EcoPortionSchoolName") || "";
   } catch {
     return "";
   }
@@ -113,7 +113,7 @@ if (dashboardSchoolName) {
     schoolLink.textContent = "Edit school details";
     let records = [];
     try {
-      const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
+      const saved = JSON.parse(localStorage.getItem(`EcoPortionLogs-${getSchoolLogKey(schoolName)}`) || "[]");
       if (Array.isArray(saved)) records = saved.filter(isRecordedMeal);
     } catch {}
 
@@ -138,7 +138,7 @@ if (todayMealList) {
 
   function readDashboardRecords() {
     try {
-      const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
+      const saved = JSON.parse(localStorage.getItem(`EcoPortionLogs-${getSchoolLogKey(schoolName)}`) || "[]");
       return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
@@ -188,7 +188,7 @@ if (todayMealList) {
     const planned = updated[matchIndex];
     updated[matchIndex] = { date: todayKey, food: planned.food, prepared: Number(planned.prepared), leftover };
     try {
-      localStorage.setItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`, JSON.stringify(updated));
+      localStorage.setItem(`EcoPortionLogs-${getSchoolLogKey(schoolName)}`, JSON.stringify(updated));
       window.location.reload();
     } catch {
       form.insertAdjacentText("beforeend", " Could not save. Try again.");
@@ -226,14 +226,14 @@ if (forecastForm) {
   refreshSchoolName();
   window.addEventListener("pageshow", refreshSchoolName);
   window.addEventListener("storage", (event) => {
-    if (event.key === "wastelessSchoolName") refreshSchoolName();
+    if (event.key === "EcoPortionSchoolName") refreshSchoolName();
   });
   menuItems.querySelectorAll(".past-demand").forEach((input) => { input.required = false; });
   const initialDemandLabel = menuItems.querySelector('label[for="pastDemand1"]');
   if (initialDemandLabel) initialDemandLabel.textContent = "Past servings used (optional)";
   const initialHistoryHelp = menuItems.querySelector(".menu-item-input small");
   if (initialHistoryHelp) {
-    initialHistoryHelp.textContent = "Enter up to 7 days of servings used, oldest to newest. Leave blank to use saved records; if none exist, WasteLess uses your typical lunch count as a first-week estimate.";
+    initialHistoryHelp.textContent = "Enter up to 7 days of servings used, oldest to newest. Leave blank to use saved records; if none exist, EcoPortion uses your typical lunch count as a first-week estimate.";
   }
 
   if (dateInput) {
@@ -294,7 +294,7 @@ if (forecastForm) {
     demandInput.placeholder = "Example: 180, 195, 210, 205";
 
     const help = document.createElement("small");
-    help.textContent = "Enter up to 7 days of servings used, oldest to newest. Leave blank to use saved records; if none exist, WasteLess uses your typical lunch count as a first-week estimate.";
+    help.textContent = "Enter up to 7 days of servings used, oldest to newest. Leave blank to use saved records; if none exist, EcoPortion uses your typical lunch count as a first-week estimate.";
 
     fieldset.append(legend, dayLabel, daySelect, mealLabel, mealInput, demandLabel, demandInput, help);
     menuItems.appendChild(fieldset);
@@ -327,7 +327,7 @@ if (forecastForm) {
     }
     let schoolLogs = [];
     try {
-      const savedLogs = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
+      const savedLogs = JSON.parse(localStorage.getItem(`EcoPortionLogs-${getSchoolLogKey(schoolName)}`) || "[]");
       if (Array.isArray(savedLogs)) schoolLogs = savedLogs.filter(isRecordedMeal);
     } catch {}
 
@@ -463,7 +463,7 @@ if (forecastForm) {
 
   saveWeekButton.addEventListener("click", function () {
     if (!schoolName || !predictionsForWeek.length) return;
-    const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
+    const key = `EcoPortionLogs-${getSchoolLogKey(schoolName)}`;
     let savedRecords = [];
     try {
       const saved = JSON.parse(localStorage.getItem(key) || "[]");
@@ -513,7 +513,7 @@ document.querySelectorAll(".topbar .tabs").forEach((nav) => {
   const planLink = document.createElement("a");
   planLink.className = "tab plan";
   planLink.href = "plan.html";
-  planLink.textContent = "Plan";
+  planLink.innerHTML = "<span>📆</span> Plan";
   if (window.location.pathname.endsWith("/plan.html")) planLink.setAttribute("aria-current", "page");
   const forecastLink = nav.querySelector('a[href="forecast.html"]');
   if (forecastLink && window.location.pathname.endsWith("/plan.html")) forecastLink.classList.remove("demand-forecast");
@@ -546,8 +546,8 @@ if (settingsForm) {
   const bufferInput = document.getElementById("prepBuffer");
   const settingsMessage = document.getElementById("settingsMessage");
   schoolNameInput.value = getSchoolName();
-  attendanceInput.value = getSavedSetting("wastelessDailyAttendance");
-  participationInput.value = getSavedSetting("wastelessLunchParticipation");
+  attendanceInput.value = getSavedSetting("EcoPortionDailyAttendance");
+  participationInput.value = getSavedSetting("EcoPortionLunchParticipation");
   bufferInput.value = getPreparationBuffer();
 
   settingsForm.addEventListener("submit", function (event) {
@@ -558,10 +558,10 @@ if (settingsForm) {
     const value = Number(bufferInput.value);
     if (!schoolName || !Number.isInteger(attendance) || attendance < 1 || attendance > 100000 || !Number.isInteger(participation) || participation < 1 || participation > 100 || !Number.isInteger(value) || value < 0 || value > 25) return;
     try {
-      localStorage.setItem("wastelessSchoolName", schoolName);
-      localStorage.setItem("wastelessDailyAttendance", String(attendance));
-      localStorage.setItem("wastelessLunchParticipation", String(participation));
-      localStorage.setItem("wastelessPrepBuffer", String(value));
+      localStorage.setItem("EcoPortionSchoolName", schoolName);
+      localStorage.setItem("EcoPortionDailyAttendance", String(attendance));
+      localStorage.setItem("EcoPortionLunchParticipation", String(participation));
+      localStorage.setItem("EcoPortionPrepBuffer", String(value));
       settingsMessage.textContent = `Saved settings for ${schoolName}. Returning to Demand Forecast…`;
       window.setTimeout(() => {
         window.location.href = "forecast.html";
@@ -594,7 +594,7 @@ if (logForm) {
   let month = new Date(today.getFullYear(), today.getMonth(), 1);
 
   function storageKey() {
-    return `wastelessLogs-${getSchoolLogKey(schoolSelect.value)}`;
+    return `EcoPortionLogs-${getSchoolLogKey(schoolSelect.value)}`;
   }
 
   function loadRecords() {
@@ -651,7 +651,7 @@ if (logForm) {
     }
   }
 
-  window.addEventListener("wastelessPlanAdded", function (event) {
+  window.addEventListener("EcoPortionPlanAdded", function (event) {
     const entry = event.detail;
     if (!entry) return;
     records = loadRecords();
@@ -845,12 +845,14 @@ if (analyticsSchool) {
   const analyticsRecords = document.getElementById("analyticsRecords");
   const analyticsPlans = document.getElementById("analyticsPlans");
   const analyticsMonth = document.getElementById("analyticsMonth");
+  const aiPlanSummary = document.getElementById("aiPlanSummary");
+  const analyticsAIPlan = document.getElementById("analyticsAIPlan");
   analyticsSchool.value = getSchoolLogKey(schoolName);
   analyticsSchoolName.textContent = schoolName || "Set up your school in Settings to begin.";
 
   function readSchoolRecords() {
     try {
-      const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
+      const key = `EcoPortionLogs-${getSchoolLogKey(schoolName)}`;
       const saved = JSON.parse(localStorage.getItem(key) || "[]");
       return Array.isArray(saved) ? saved : [];
     } catch {
@@ -893,6 +895,8 @@ if (analyticsSchool) {
       dailyWasteTrend.textContent = "Set up a school to see daily waste.";
       analyticsPlans.textContent = "Set up your school to see planned meals.";
       analyticsRecords.textContent = "Saved meal records will appear here.";
+      aiPlanSummary.textContent = "Log completed meals for this month to generate school-specific AI recommendations.";
+      analyticsAIPlan.replaceChildren();
       return;
     }
 
@@ -992,6 +996,8 @@ if (analyticsSchool) {
       foodWasteChart.textContent = "No completed meal records for this month yet.";
       dailyWasteTrend.textContent = "No completed meal records for this month yet.";
       analyticsRecords.textContent = "Save actual leftovers after service to see this month's statistics.";
+      aiPlanSummary.textContent = "Log completed meals for this month to generate school-specific AI recommendations.";
+      analyticsAIPlan.replaceChildren();
       return;
     }
 
@@ -1070,6 +1076,68 @@ if (analyticsSchool) {
         row.append(food, date, detail);
         analyticsRecords.appendChild(row);
       });
+
+    const foodList = Array.from(foods.values()).sort((a, b) =>
+      (b.prepared ? b.leftover / b.prepared : 0) - (a.prepared ? a.leftover / a.prepared : 0)
+    );
+    const highestWasteFood = foodList.find((food) => food.prepared > 0);
+
+    const aiDailyTotals = new Map();
+    records.forEach((record) => {
+      const date = String(record.date || "");
+      if (!date) return;
+      const totals = aiDailyTotals.get(date) || { prepared: 0, leftover: 0 };
+      totals.prepared += Number(record.prepared) || 0;
+      totals.leftover += Number(record.leftover) || 0;
+      aiDailyTotals.set(date, totals);
+    });
+    const highestWasteDay = Array.from(aiDailyTotals.entries())
+      .sort(([, a], [, b]) => {
+        const aRate = a.prepared ? a.leftover / a.prepared : 0;
+        const bRate = b.prepared ? b.leftover / b.prepared : 0;
+        return bRate - aRate;
+      })[0];
+
+    const goalPoints = Math.min(3, Math.max(1, currentWasteRate.toFixed(1) / 10));
+    aiPlanSummary.textContent = highestWasteFood
+      ? `AI can reduce waste by forecasting attendance, then adjusting prep for ${highestWasteFood.name} (currently ${highestWasteFood.prepared ? ((highestWasteFood.leftover / highestWasteFood.prepared) * 100).toFixed(1) : "0.0"}% leftovers). Start by targeting a ${goalPoints.toFixed(1)} percentage-point reduction in the overall waste rate.`
+      : "AI can reduce waste by forecasting attendance and using each meal record to improve the next prep target.";
+
+    analyticsAIPlan.replaceChildren();
+
+    const planSteps = [
+      {
+        title: "Forecast demand with AI",
+        text: "In Demand Forecast, combine attendance history, weather, and the next school day to set a prep target instead of preparing a fixed quantity."
+      },
+      {
+        title: highestWasteFood ? `Target ${highestWasteFood.name}` : "Target high-waste foods",
+        text: highestWasteFood
+          ? `Pilot a 5–10% smaller prep target for this food, use smaller portion options, and compare actual leftovers with the forecast the next time it is served.`
+          : "Review the highest-waste menu items and pilot smaller prep targets or portion options."
+      },
+      {
+        title: highestWasteDay ? "Improve the risky day" : "Use Smart Risk Alerts",
+        text: highestWasteDay
+          ? `Review ${new Date(`${highestWasteDay[0]}T12:00:00`).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })} demand and menu mix, then enable a Smart Risk Alert before the next similar service.`
+          : "Review predicted risk before service, adjust staffing and prep, and log the result afterward so the system can learn."
+      }
+    ];
+
+    planSteps.forEach((step, index) => {
+      const article = document.createElement("article");
+      article.className = "ai-plan-step";
+      const number = document.createElement("span");
+      number.textContent = String(index + 1);
+      const content = document.createElement("div");
+      const title = document.createElement("h3");
+      title.textContent = step.title;
+      const text = document.createElement("p");
+      text.textContent = step.text;
+      content.append(title, text);
+      article.append(number, content);
+      analyticsAIPlan.appendChild(article);
+    });
   }
 
   if (analyticsMonth) analyticsMonth.addEventListener("change", updateAnalytics);

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytics | Wasteless</title>
+    <title>Analytics | EcoPortion</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="analytics.css">
     <script src="script.js" defer></script>
@@ -11,7 +11,8 @@
 <body>
     <header class="topbar">
         <div class="brand">
-            <a href="index.html" class="brand-link"><h1>Wasteless</h1></a>
+            <a href="index.html" class="brand-logo-link"><img class="brand-logo" src="logo-hd.png" alt="EcoPortion logo"></a>
+            <a href="index.html" class="brand-link"><h1>EcoPortion</h1></a>
             <p class="slogan">School meal analytics</p>
         </div>
         <nav class="tabs">
@@ -62,7 +63,7 @@
 
         <aside class="national-reference">
             <strong>U.S. school-lunch waste reference: 21%</strong>
-            <p>USDA found 21% of calories available in National School Lunch Program lunches were wasted in its 2014–15 study. WasteLess tracks leftover servings, so use this as context rather than a direct comparison. <a href="https://fns-prod.azureedge.us/sites/default/files/resource-files/SNMCS-Volume4.pdf#page=34" target="_blank" rel="noopener noreferrer">Read the USDA study</a></p>
+            <p>USDA found 21% of calories available in National School Lunch Program lunches were wasted in its 2014–15 study. EcoPortion tracks leftover servings, so use this as context rather than a direct comparison. <a href="https://fns-prod.azureedge.us/sites/default/files/resource-files/SNMCS-Volume4.pdf#page=34" target="_blank" rel="noopener noreferrer">Read the USDA study</a></p>
         </aside>
 
         <section class="analytics-grid">
@@ -83,10 +84,35 @@
                 <div id="analyticsRecords">No completed meal records for this month yet.</div>
             </article>
         </section>
+
+        <section class="card ai-waste-plan">
+            <div class="ai-plan-heading">
+                <div>
+                    <p class="eyebrow">AI WASTE REDUCTION PLAN</p>
+                    <h2>Turn your meal data into less waste</h2>
+                </div>
+                <span class="ai-plan-badge">Data-guided</span>
+            </div>
+            <p id="aiPlanSummary">Log completed meals to receive school-specific recommendations for reducing waste with AI.</p>
+            <div id="analyticsAIPlan" class="ai-plan-grid">
+                <article class="ai-plan-step">
+                    <span>1</span>
+                    <div><h3>Forecast demand</h3><p>Add the AI forecast to weekly prep decisions.</p></div>
+                </article>
+                <article class="ai-plan-step">
+                    <span>2</span>
+                    <div><h3>Target the highest waste</h3><p>Adjust recipes, serving sizes, and prep counts for the foods identified above.</p></div>
+                </article>
+                <article class="ai-plan-step">
+                    <span>3</span>
+                    <div><h3>Monitor and improve</h3><p>Log actual leftovers each day, then let the data refine the next forecast.</p></div>
+                </article>
+            </div>
+        </section>
     </main>
 
     <footer>
-        <p>Wasteless - Helping schools make smarter food decisions.<br><br><a class="about-us" href="about.html">About us</a></p>
+        <p>EcoPortion - Helping schools make smarter food decisions.<br><br><a class="about-us" href="about.html">About us</a></p>
     </footer>
 </body>
 </html>

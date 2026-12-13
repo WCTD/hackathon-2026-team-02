@@ -31,7 +31,7 @@ if (planDays) {
     }
 
     try {
-      const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
+      const saved = JSON.parse(localStorage.getItem(`EcoPortionLogs-${getSchoolLogKey(schoolName)}`) || "[]");
       records = Array.isArray(saved) ? saved : [];
     } catch {
       records = [];
@@ -92,7 +92,7 @@ if (planDays) {
     });
 
     try {
-      localStorage.setItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`, JSON.stringify(updated));
+      localStorage.setItem(`EcoPortionLogs-${getSchoolLogKey(schoolName)}`, JSON.stringify(updated));
       renderWeek();
       const savedDay = [...planDays.querySelectorAll(".plan-day")].find((day) => day.dataset.date === form.dataset.date);
       if (savedDay) {

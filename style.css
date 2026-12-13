@@ -24,12 +24,25 @@ body {
 }
 
 .brand {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 14px;
+    align-items: center;
+    justify-items: start;
 
     font-size: 30px;
     font-weight: bold;
+}
+
+.brand-logo-link {
+    grid-row: 1 / span 2;
+    display: block;
+}
+
+.brand-logo {
+    display: block;
+    height: 60px;
+    width: auto;
 }
 
 .brand:hover {
@@ -656,8 +669,6 @@ footer {
 }
 
 
-
-/* WasteLess home page */
 .home-main { max-width: none; margin: 0; padding: 0; }
 .home-header { padding-top: 14px; padding-bottom: 14px; }
 .home-hero { max-width: 1080px; margin: 0 auto; padding: 68px 24px 74px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }

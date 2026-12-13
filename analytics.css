@@ -175,6 +175,88 @@
 
 .national-reference a { color: #1b593a; }
 
+.ai-waste-plan {
+  margin-bottom: 18px;
+}
+
+.ai-plan-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ai-plan-heading h2 {
+  margin: 4px 0 8px;
+}
+
+.ai-plan-heading .eyebrow {
+  margin: 0;
+  color: #26734d;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.ai-plan-badge {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #dcecdf;
+  color: #26734d;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#aiPlanSummary {
+  margin: 8px 0 16px;
+  color: #52675b;
+  line-height: 1.55;
+}
+
+.ai-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ai-plan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #dfe8e2;
+  border-radius: 10px;
+  background: #f8fbf9;
+}
+
+.ai-plan-step > span {
+  display: inline-grid;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: #26734d;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ai-plan-step h3 {
+  margin: 2px 0 5px;
+  color: #173f32;
+  font-size: 15px;
+}
+
+.ai-plan-step p {
+  margin: 0;
+  color: #64746b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 @media (max-width: 700px) {
   .analytics-school {
     align-items: flex-start;
@@ -185,7 +267,12 @@
     width: 100%;
   }
 
-  .analytics-grid {
+  .analytics-grid,
+  .ai-plan-grid {
     grid-template-columns: 1fr;
+  }
+
+  .ai-plan-heading {
+    align-items: flex-start;
   }
 }
