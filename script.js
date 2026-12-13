@@ -43,6 +43,12 @@ function isRecordedMeal(record) {
   return record && !record.planned && Number.isFinite(Number(record.prepared)) && Number.isFinite(Number(record.leftover));
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
 const form = document.getElementById("wasteForm");
 
 if (form) {
@@ -120,6 +126,76 @@ if (dashboardSchoolName) {
     leftoverStat.textContent = totals.leftover.toLocaleString();
     wasteStat.textContent = `${totals.prepared ? ((totals.leftover / totals.prepared) * 100).toFixed(1) : 0}%`;
   }
+}
+
+const todayMealList = document.getElementById("todayMealList");
+if (todayMealList) {
+  const todayHeading = document.getElementById("todayDate");
+  const now = new Date();
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const schoolName = getSchoolName();
+  todayHeading.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+
+  function readDashboardRecords() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderTodayMeals() {
+    todayMealList.replaceChildren();
+    if (!schoolName) {
+      todayMealList.innerHTML = 'Set up your school in <a href="settings.html">Settings</a> to see today’s plan.';
+      return;
+    }
+
+    const meals = new Map();
+    readDashboardRecords()
+      .filter((record) => record.date === todayKey && (record.planned || isRecordedMeal(record)))
+      .forEach((record) => {
+        const key = String(record.food || "").trim().toLowerCase();
+        const previous = meals.get(key);
+        if (key && (!previous || (previous.planned && !record.planned))) meals.set(key, record);
+      });
+
+    const records = [...meals.values()].sort((a, b) => String(a.food).localeCompare(String(b.food)));
+    if (!records.length) {
+      todayMealList.innerHTML = 'No lunch plan saved for today yet. <a href="forecast.html">Make a weekly forecast</a>.';
+      return;
+    }
+
+    todayMealList.innerHTML = records.map((record) => {
+      const food = escapeHtml(record.food);
+      const prepared = Number(record.prepared);
+      const detail = isRecordedMeal(record)
+        ? `<p class="today-meal-saved">${Number(record.leftover).toLocaleString()} servings left over — logged</p>`
+        : `<form class="today-log-form" data-food="${food}"><label>Servings left over<input type="number" min="0" max="${prepared}" step="1" required aria-label="${food} servings left over"></label><button type="submit">Save leftovers</button></form>`;
+      return `<article class="today-meal"><h3>${food}</h3><p>${prepared.toLocaleString()} servings planned</p>${detail}</article>`;
+    }).join("");
+  }
+
+  todayMealList.addEventListener("submit", (event) => {
+    const form = event.target.closest(".today-log-form");
+    if (!form) return;
+    event.preventDefault();
+    const leftover = Number(form.querySelector("input").value);
+    const updated = readDashboardRecords();
+    const matchIndex = updated.findIndex((record) => record.date === todayKey && record.planned && String(record.food || "").toLowerCase() === form.dataset.food.toLowerCase());
+    if (!Number.isInteger(leftover) || matchIndex < 0 || leftover < 0 || leftover > Number(updated[matchIndex].prepared)) return;
+    const planned = updated[matchIndex];
+    updated[matchIndex] = { date: todayKey, food: planned.food, prepared: Number(planned.prepared), leftover };
+    try {
+      localStorage.setItem(`wastelessLogs-${getSchoolLogKey(schoolName)}`, JSON.stringify(updated));
+      window.location.reload();
+    } catch {
+      form.insertAdjacentText("beforeend", " Could not save. Try again.");
+    }
+  });
+
+  renderTodayMeals();
 }
 
 const forecastForm = document.getElementById("forecastForm");
