@@ -114,6 +114,9 @@ if (forecastForm) {
   const schoolHeading = document.getElementById("forecastSchoolName");
   const forecastButton = forecastForm.querySelector('button[type="submit"]');
   const forecastContainer = document.getElementById("forecast-container");
+  const saveWeekButton = document.getElementById("saveWeekPlan");
+  const weekPlanMessage = document.getElementById("weekPlanMessage");
+  let predictionsForWeek = [];
   function refreshSchoolName() {
     schoolName = getSchoolName();
     schoolInput.value = schoolName;
@@ -140,10 +143,9 @@ if (forecastForm) {
 
   if (dateInput) {
     const today = new Date();
-    const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-      .toISOString()
-      .split("T")[0];
-    dateInput.value = localDate;
+    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    monday.setDate(monday.getDate() + ((8 - monday.getDay()) % 7 || 7));
+    dateInput.value = `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, "0")}-${String(monday.getDate()).padStart(2, "0")}`;
   }
 
   let menuItemCount = 1;
@@ -156,6 +158,20 @@ if (forecastForm) {
 
     const legend = document.createElement("legend");
     legend.textContent = `Menu item ${menuItemCount}`;
+
+    const dayLabel = document.createElement("label");
+    dayLabel.htmlFor = `mealDay${menuItemCount}`;
+    dayLabel.textContent = "Day";
+
+    const daySelect = document.createElement("select");
+    daySelect.id = `mealDay${menuItemCount}`;
+    daySelect.className = "meal-day";
+    ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].forEach((day, index) => {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent = day;
+      daySelect.appendChild(option);
+    });
 
     const mealLabel = document.createElement("label");
     mealLabel.htmlFor = `mealName${menuItemCount}`;
@@ -182,12 +198,27 @@ if (forecastForm) {
     const help = document.createElement("small");
     help.textContent = "Leave blank to calculate from saved logs (prepared minus leftovers). Otherwise enter up to 7 school days of servings used, oldest to newest; newer days count more.";
 
-    fieldset.append(legend, mealLabel, mealInput, demandLabel, demandInput, help);
+    fieldset.append(legend, dayLabel, daySelect, mealLabel, mealInput, demandLabel, demandInput, help);
     menuItems.appendChild(fieldset);
+    saveWeekButton.hidden = true;
+    weekPlanMessage.textContent = "";
+  });
+
+  forecastForm.addEventListener("input", () => {
+    if (predictionsForWeek.length) {
+      saveWeekButton.hidden = true;
+      saveWeekButton.disabled = true;
+      weekPlanMessage.textContent = "Recalculate after changing the menu to update the week plan.";
+    }
   });
 
   forecastForm.addEventListener("submit", function (event) {
     event.preventDefault();
+
+    predictionsForWeek = [];
+    saveWeekButton.hidden = true;
+    saveWeekButton.disabled = true;
+    weekPlanMessage.textContent = "";
 
     const forecastDate = dateInput.value;
     const expectedStudents = Number(document.getElementById("expectedStudents").value);
@@ -202,25 +233,24 @@ if (forecastForm) {
       if (Array.isArray(savedLogs)) schoolLogs = savedLogs.filter(isRecordedMeal);
     } catch {}
 
-    if (!forecastDate || !Number.isInteger(expectedStudents) || expectedStudents < 1) {
-      forecastContainer.innerHTML = '<p class="forecast-error">Enter a forecast date and valid expected student count.</p>';
+    if (!forecastDate || new Date(`${forecastDate}T12:00:00`).getDay() !== 1 || !Number.isInteger(expectedStudents) || expectedStudents < 1) {
+      forecastContainer.innerHTML = '<p class="forecast-error">Choose a Monday and enter a valid expected student count.</p>';
       return;
     }
 
     const prepBuffer = getPreparationBuffer();
-    const dateLabel = new Date(`${forecastDate}T12:00:00`).toLocaleDateString(undefined, {
-      weekday: "long",
-      month: "short",
-      day: "numeric"
-    });
-
     const predictions = [];
+    const mealsWithoutHistory = [];
 
     menuItems.querySelectorAll(".menu-item-input").forEach((fieldset) => {
+      const mealDate = new Date(`${forecastDate}T12:00:00`);
+      mealDate.setDate(mealDate.getDate() + Number(fieldset.querySelector(".meal-day").value));
+      const mealDateKey = `${mealDate.getFullYear()}-${String(mealDate.getMonth() + 1).padStart(2, "0")}-${String(mealDate.getDate()).padStart(2, "0")}`;
       const mealName = fieldset.querySelector(".meal-name").value.trim();
       const demandText = fieldset.querySelector(".past-demand").value.trim();
+      const demandValues = demandText ? demandText.split(",") : [];
       const manualDemand = demandText
-        ? demandText.split(",").map((value) => Number(value.trim()))
+        ? demandValues.map((value) => Number(value.trim()))
           .filter((value) => Number.isInteger(value) && value >= 0)
         : [];
       const loggedDemand = schoolLogs
@@ -230,7 +260,9 @@ if (forecastForm) {
         .map((record) => record.prepared - record.leftover);
       const pastDemand = manualDemand.length ? manualDemand : loggedDemand;
 
-      if (!mealName || pastDemand.length < 1 || pastDemand.length > 7) {
+      if (!mealName) return;
+      if (pastDemand.length < 1 || pastDemand.length > 7 || manualDemand.length !== demandValues.length) {
+        mealsWithoutHistory.push(mealName);
         return;
       }
 
@@ -245,14 +277,29 @@ if (forecastForm) {
       const recommendedPrepared = Math.min(expectedStudents, Math.ceil(predictedDemand * (1 + prepBuffer / 100)));
       const average = pastDemand.reduce((sum, demand) => sum + demand, 0) / pastDemand.length;
 
-      predictions.push({ mealName, predictedDemand, recommendedPrepared, average, pastDemand, usedLogs: manualDemand.length === 0 && loggedDemand.length > 0 });
+      predictions.push({
+        mealName,
+        date: mealDateKey,
+        dateLabel: mealDate.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" }),
+        predictedDemand,
+        recommendedPrepared,
+        average,
+        pastDemand,
+        usedLogs: manualDemand.length === 0 && loggedDemand.length > 0
+      });
     });
 
-    if (predictions.length === 0) {
-      forecastContainer.innerHTML = '<p class="forecast-error">Add a food item and either saved meal logs or 1–7 valid daily servings-used values.</p>';
+    if (mealsWithoutHistory.length || predictions.length === 0) {
+      const error = document.createElement("p");
+      error.className = "forecast-error";
+      error.textContent = mealsWithoutHistory.length
+        ? `Add 1–7 valid past servings or saved meal records for: ${mealsWithoutHistory.join(", ")}.`
+        : "Add at least one food with past servings or saved meal records.";
+      forecastContainer.replaceChildren(error);
       return;
     }
 
+    predictions.sort((a, b) => a.date.localeCompare(b.date) || a.mealName.localeCompare(b.mealName));
     forecastContainer.replaceChildren();
 
     predictions.forEach((prediction) => {
@@ -261,7 +308,7 @@ if (forecastForm) {
 
       const date = document.createElement("p");
       date.className = "forecast-date";
-      date.textContent = dateLabel;
+      date.textContent = prediction.dateLabel;
 
       const title = document.createElement("h3");
       title.textContent = prediction.mealName;
@@ -295,52 +342,56 @@ if (forecastForm) {
         section.appendChild(note);
       }
 
-      const addDayButton = document.createElement("button");
-      addDayButton.type = "button";
-      addDayButton.textContent = "Add day to calendar";
-      const addDayMessage = document.createElement("p");
-      addDayMessage.setAttribute("aria-live", "polite");
-      addDayButton.addEventListener("click", function () {
+      forecastContainer.appendChild(section);
+    });
+
+    predictionsForWeek = predictions;
+    saveWeekButton.hidden = false;
+    saveWeekButton.disabled = false;
+  });
+
+  saveWeekButton.addEventListener("click", function () {
+    if (!schoolName || !predictionsForWeek.length) return;
+    const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
+    let savedRecords = [];
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || "[]");
+      savedRecords = Array.isArray(saved) ? saved : [];
+      let added = 0;
+      let alreadyLogged = 0;
+
+      predictionsForWeek.forEach((prediction) => {
+        const isSameMeal = (record) => record.date === prediction.date &&
+          String(record.food || "").toLowerCase() === prediction.mealName.toLowerCase();
+        if (savedRecords.some((record) => isRecordedMeal(record) && isSameMeal(record))) {
+          alreadyLogged += 1;
+          return;
+        }
         const entry = {
-          date: forecastDate,
+          date: prediction.date,
           food: prediction.mealName,
           prepared: prediction.recommendedPrepared,
           planned: true
         };
-        const key = `wastelessLogs-${getSchoolLogKey(schoolName)}`;
-
-        try {
-          const saved = JSON.parse(localStorage.getItem(key) || "[]");
-          const savedRecords = Array.isArray(saved) ? saved : [];
-          const alreadyRecorded = savedRecords.some((record) =>
-            !record.planned && record.date === entry.date &&
-            String(record.food || "").toLowerCase() === entry.food.toLowerCase()
-          );
-          if (alreadyRecorded) {
-            addDayMessage.textContent = "This meal is already logged for that day.";
-            return;
-          }
-
-          const existingPlan = savedRecords.findIndex((record) =>
-            record.planned && record.date === entry.date &&
-            String(record.food || "").toLowerCase() === entry.food.toLowerCase()
-          );
-          if (existingPlan >= 0) savedRecords[existingPlan] = entry;
-          else savedRecords.push(entry);
-          localStorage.setItem(key, JSON.stringify(savedRecords));
-        } catch {
-          addDayMessage.textContent = "Could not add this plan to the calendar.";
-          return;
-        }
-
-        addDayButton.disabled = true;
-        addDayButton.textContent = "Added to calendar";
-        addDayMessage.textContent = "Plan saved. Enter the actual leftovers in the calendar log after lunch to include this day in Analytics.";
-        window.dispatchEvent(new CustomEvent("wastelessPlanAdded", { detail: entry }));
+        const existingPlan = savedRecords.findIndex((record) => record.planned && isSameMeal(record));
+        if (existingPlan >= 0) savedRecords[existingPlan] = entry;
+        else savedRecords.push(entry);
+        added += 1;
       });
-      section.append(addDayButton, addDayMessage);
-      forecastContainer.appendChild(section);
-    });
+
+      localStorage.setItem(key, JSON.stringify(savedRecords));
+      saveWeekButton.disabled = true;
+      saveWeekButton.textContent = "Week saved to Plan";
+      weekPlanMessage.textContent = alreadyLogged
+        ? `Saved ${added} meals. ${alreadyLogged} already-logged meals were left unchanged. `
+        : `Saved ${added} meals. `;
+      const planLink = document.createElement("a");
+      planLink.href = "plan.html";
+      planLink.textContent = "Open Plan";
+      weekPlanMessage.appendChild(planLink);
+    } catch {
+      weekPlanMessage.textContent = "Could not save the week. Try again.";
+    }
   });
 
 }

@@ -35,9 +35,9 @@
         </section>
         
         <section class="introduction">
-            <p>FOOD DEMAND PREDICTION</p>
-            <h1>Plan meals without over-preparing.</h1>
-            <p>Forecasts use saved meal records, or recent demand counts you enter.</p>
+            <p>PLAN THE WEEK</p>
+            <h1>Set next week’s lunch menu.</h1>
+            <p>Add each meal and its recent demand. WasteLess will estimate how much to prepare for each weekday.</p>
         </section>
 
         <section class="forecast-layout">
@@ -45,12 +45,21 @@
                 <h2>Forecast meal demand</h2>
 
                 <form id="forecastForm">
-                    <label for="forecastDate">Forecast date</label>
+                    <label for="forecastDate">Week starting Monday</label>
                     <input id="forecastDate" type="date" required>
+                    <small>Choose the Monday for this plan.</small>
 
                     <div id="menuItems">
                         <fieldset class="menu-item-input">
                             <legend>Menu item 1</legend>
+                            <label for="mealDay1">Day</label>
+                            <select id="mealDay1" class="meal-day">
+                                <option value="0">Monday</option>
+                                <option value="1">Tuesday</option>
+                                <option value="2">Wednesday</option>
+                                <option value="3">Thursday</option>
+                                <option value="4">Friday</option>
+                            </select>
                             <label for="mealName1">Meal or menu item</label>
                             <input id="mealName1" class="meal-name" type="text" required placeholder="Example: Pizza">
 
@@ -62,52 +71,23 @@
 
                     <button id="addMenuItem" type="button">+ Add another food</button>
 
-                    <label for="expectedStudents">Expected students</label>
+                    <label for="expectedStudents">Expected students each day</label>
                     <input id="expectedStudents" type="number" min="1" required placeholder="Example: 500">
+                    <small>This attendance estimate is used for every weekday in the plan.</small>
 
-                    <button type="submit">Calculate forecast</button>
+                    <button type="submit">Calculate week</button>
                 </form>
             </article>
 
             <article class="card forecast-result-card" aria-live="polite">
-                <h2>Prediction</h2>
+                <h2>Week forecast</h2>
                 <div id="forecast-container">
-                    <p class="forecast-placeholder">Your forecast will appear here.</p>
+                    <p class="forecast-placeholder">Your weekday meal targets will appear here.</p>
                 </div>
+                <button id="saveWeekPlan" type="button" hidden>Save week to Plan</button>
+                <p id="weekPlanMessage" aria-live="polite"></p>
             </article>
         </section>
-    
-                <section id="logSection" class="card log-section">
-            <h2>Log to calendar</h2>
-            <p>Records are saved in this browser under your school profile.</p>
-            <p id="logSchoolLabel"></p>
-
-            <form id="logForm">
-                <label for="logDate">Date</label>
-                <input id="logDate" type="date" required>
-
-                <label for="logMeal">Food</label>
-                <input id="logMeal" type="text" list="mealOptions" required placeholder="Example: Pizza">
-                <datalist id="mealOptions"></datalist>
-
-                <label for="logPrepared">Servings prepared</label>
-                <input id="logPrepared" type="number" min="1" required placeholder="Example: 420">
-
-                <label for="logLeftover">Servings left over</label>
-                <input id="logLeftover" type="number" min="0" required placeholder="Example: 25">
-
-                <button type="submit">Save to calendar</button>
-                <p id="logMessage" aria-live="polite"></p>
-            </form>
-
-            <div class="cal-header">
-                <button id="calPrev" type="button" aria-label="Previous month">&larr;</button>
-                <h3 id="calTitle"></h3>
-                <button id="calNext" type="button" aria-label="Next month">&rarr;</button>
-            </div>
-            <div id="calGrid" class="cal-grid"></div>
-        </section>
-    
     </main>
 
     <footer>

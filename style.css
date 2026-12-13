@@ -361,6 +361,15 @@ footer {
   color: #64746b;
 }
 
+.menu-item-input select {
+  padding: 12px;
+  border: 1px solid #cbd7cf;
+  border-radius: 8px;
+  background: white;
+  color: #20352b;
+  font: inherit;
+}
+
 #addMenuItem {
   background: #d1fad7;
   color: #157e25;
