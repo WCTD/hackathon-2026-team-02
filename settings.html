@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud-sync.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Settings | EcoPortion</title>
+    <link rel="icon" href="favicon-32.png">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
@@ -33,7 +36,7 @@
         <section class="card tracker">
             <form id="settingsForm">
                 <label for="schoolName">School name</label>
-                <input id="schoolName" type="text" maxlength="100" placeholder="Example: Flower Mound High School" required>
+                <input id="schoolName" type="text" maxlength="100" placeholder="Example: Johnathan High School" required>
 
                 <label for="dailyAttendance">Typical daily attendance</label>
                 <input id="dailyAttendance" type="number" min="1" max="100000" step="1" placeholder="Example: 1200" required>
@@ -50,10 +53,34 @@
                 <p id="settingsMessage" aria-live="polite"></p>
             </form>
         </section>
+
+        <button type="button" id="logoutBtn">Log Out</button>
     </main>
 
     <footer>
         <p>EcoPortion - Helping schools make smarter food decisions.<br><br><a class="about-us" href="about.html">About us</a></p>
     </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="cloud-sync.js"></script>
+<script>
+  (function () {
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (!logoutBtn) return;
+
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
+        await EcoCloud.pushNow();
+        EcoCloud.clearAppData();
+        localStorage.removeItem("ecoPortionGuest");
+        await EcoCloud.sb.auth.signOut();
+      } catch (err) {
+        console.error("Sign out error:", err);
+      }
+      window.location.replace("login.html");
+    });
+  })();
+</script>
 </body>
 </html>

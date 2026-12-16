@@ -1152,3 +1152,141 @@ document.querySelectorAll('.tabs .tab').forEach(link => {
     link.setAttribute('aria-current', 'page');
   }
 });
+
+
+
+(function () {
+  const aiForm = document.getElementById("forecastForm");
+  if (!aiForm) return;
+  const aiContainer = document.getElementById("forecast-container");
+  const aiSaveButton = document.getElementById("saveWeekPlan");
+  const aiPlan = new Map(); // "date|meal" -> AI recommended servings
+  let aiRun = 0;
+
+  const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const weekdayOf = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { weekday: "long" });
+  const storageKey = () => `EcoPortionLogs-${getSchoolLogKey(getSchoolName())}`;
+  const readRecords = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey()) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  };
+
+  // Runs right after the normal forecast has been shown, then improves it with AI.
+  aiForm.addEventListener("submit", async function () {
+    const run = ++aiRun;
+    aiPlan.clear();
+    const cards = [...aiContainer.querySelectorAll(".forecast-item")];
+    if (!cards.length) return; // the normal forecast showed an error, nothing to improve
+
+    const start = document.getElementById("forecastDate").value;
+    const expected = Number(document.getElementById("expectedStudents").value);
+    const buffer = getPreparationBuffer();
+    const logs = readRecords().filter(isRecordedMeal);
+
+    const items = [];
+    aiForm.querySelectorAll(".menu-item-input").forEach((fieldset) => {
+      const meal = fieldset.querySelector(".meal-name").value.trim();
+      if (!meal) return;
+      const day = new Date(`${start}T12:00:00`);
+      day.setDate(day.getDate() + Number(fieldset.querySelector(".meal-day").value));
+      const iso = isoDate(day);
+      const history = logs
+        .filter((r) => String(r.food).toLowerCase() === meal.toLowerCase())
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(-14)
+        .map((r) => ({ date: r.date, weekday: weekdayOf(r.date), prepared: r.prepared, leftover: r.leftover, served: r.prepared - r.leftover }));
+      const text = fieldset.querySelector(".past-demand").value.trim();
+      const typed = text ? text.split(",").map((v) => Number(v.trim())).filter((v) => Number.isInteger(v) && v >= 0) : [];
+      if (!history.length && !typed.length) return; // nothing to learn from
+      items.push({
+        mealName: meal,
+        date: iso,
+        weekday: weekdayOf(iso),
+        pastDemand: typed.length ? typed : history.slice(-7).map((h) => h.served),
+        loggedHistory: history,
+        label: day.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })
+      });
+    });
+    if (!items.length) return;
+
+    aiSaveButton.disabled = true;
+    const status = document.createElement("p");
+    status.className = "forecast-placeholder";
+    status.textContent = "Improving the forecast with AI…";
+    aiContainer.appendChild(status);
+
+    let results = null;
+    try {
+      const response = await fetch("/api/forecast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedStudents: expected, items: items.map(({ label, ...rest }) => rest) })
+      });
+      if (response.ok) results = (await response.json()).items;
+    } catch (error) {
+      console.error(error);
+    }
+    if (run !== aiRun) return; // the form was calculated again; ignore this old answer
+    status.remove();
+
+    let applied = 0;
+    items.forEach((item, i) => {
+      const out = results && results[i];
+      if (!out || !Number.isFinite(out.predictedDemand)) return;
+      const predicted = Math.min(expected, out.predictedDemand);
+      const buffered = Math.ceil(predicted * (1 + buffer / 100));
+      const recommended = Math.min(expected, buffered);
+      const card = cards.find((c) => !c.dataset.aiDone &&
+        c.querySelector("h3").textContent === item.mealName &&
+        c.querySelector(".forecast-date").textContent === item.label);
+      if (!card) return;
+      card.dataset.aiDone = "1";
+      card.querySelectorAll(".forecast-metrics div").forEach((row) => {
+        const label = row.querySelector("span").textContent;
+        const value = row.querySelector("strong");
+        if (label === "Predicted demand") value.textContent = predicted;
+        if (label === "Recommended prepared") value.textContent = recommended;
+      });
+      card.querySelectorAll("p").forEach((p) => {
+        if (p.textContent.startsWith("The prep target is capped")) p.remove();
+      });
+      const note = document.createElement("p");
+      note.textContent = `AI forecast (${out.confidence} confidence): ${out.reasoning}`;
+      card.appendChild(note);
+      if (buffered > expected) {
+        const capNote = document.createElement("p");
+        capNote.textContent = `The prep target is capped at ${expected} expected lunches, so the ${buffer}% buffer cannot raise it above that count.`;
+        card.appendChild(capNote);
+      }
+      aiPlan.set(`${item.date}|${item.mealName.toLowerCase()}`, recommended);
+      applied += 1;
+    });
+
+    if (!applied) {
+      const fallback = document.createElement("p");
+      fallback.className = "forecast-placeholder";
+      fallback.textContent = "AI forecast unavailable right now, so these use the standard estimate from your records.";
+      aiContainer.appendChild(fallback);
+    }
+    if (!aiSaveButton.hidden) aiSaveButton.disabled = false;
+  });
+
+  // After "Save week to Plan" runs, replace the saved prep numbers with the AI ones.
+  aiSaveButton.addEventListener("click", function () {
+    if (!aiPlan.size) return;
+    try {
+      const records = readRecords();
+      records.forEach((r) => {
+        const key = `${r.date}|${String(r.food || "").toLowerCase()}`;
+        if (r.planned && aiPlan.has(key)) r.prepared = aiPlan.get(key);
+      });
+      localStorage.setItem(storageKey(), JSON.stringify(records));
+    } catch (error) {
+      console.error(error);
+    }
+  });
+})();

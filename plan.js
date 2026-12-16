@@ -7,7 +7,7 @@ if (planDays) {
   const today = new Date();
   let weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   weekStart.setDate(weekStart.getDate() - (weekStart.getDay() + 6) % 7);
-  if (today.getDay() === 0 || today.getDay() >= 5) weekStart.setDate(weekStart.getDate() + 7);
+  if (today.getDay() === 0 || today.getDay() === 5) weekStart.setDate(weekStart.getDate() + 7);
   let records = [];
 
   const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

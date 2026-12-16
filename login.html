@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | EcoPortion</title>
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+  <header class="topbar">
+  <div class="brand">
+    <a class="brand-logo-link" href="login.html">
+      <img class="brand-logo" src="logo-hd.png" alt="EcoPortion logo" />
+    </a>
+    <a class="brand-link" href="login.html">EcoPortion</a>
+    <p class="slogan">Smart school lunch planning</p>
+  </div>
+</header>
+  
+    <main>
+    <h1>Sign In</h1>
+
+    <form id="authForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" required />
+
+      <label for="password">Password</label>
+      <input id="password" type="password" minlength="6" required />
+
+      <button type="submit" id="signInBtn">Sign In</button>
+      <button type="button" id="signUpBtn">Sign Up</button>
+    </form>
+
+    <hr />
+
+    <button type="button" id="guestBtn">Continue as Guest</button>
+
+    <p id="message" aria-live="polite"></p>
+  </main>
+
+  <!-- Replace everything from the Supabase CDN <script> to </body> in login.html with this: -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="cloud-sync.js"></script>
+  <script>
+    (function () {
+      const sb = window.EcoCloud && window.EcoCloud.sb;
+      const form = document.getElementById("authForm");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const signUpBtn = document.getElementById("signUpBtn");
+      const guestBtn = document.getElementById("guestBtn");
+      const message = document.getElementById("message");
+
+      if (!sb) {
+        message.textContent = "Error: cloud-sync.js did not load. Check F12 Console.";
+        return;
+      }
+
+      // If user already has an active Supabase session, skip login
+      sb.auth.getSession().then(({ data }) => {
+        if (data && data.session) window.location.replace("index.html");
+      });
+
+      // 1. Sign In with Email + Password
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        message.textContent = "Signing in...";
+
+        try {
+          const { data, error } = await sb.auth.signInWithPassword({
+            email: emailInput.value.trim(),
+            password: passwordInput.value
+          });
+
+          if (error) {
+            message.textContent = error.message;
+            return;
+          }
+
+          localStorage.removeItem("ecoPortionGuest");
+          await EcoCloud.pullForUser(data.user.id);
+          window.location.href = "index.html";
+        } catch (err) {
+          console.error("Sign in error:", err);
+          message.textContent = "Sign in failed: " + (err.message || err);
+        }
+      });
+
+      // 2. Sign Up with Email + Password
+      signUpBtn.addEventListener("click", async () => {
+        if (!form.reportValidity()) return;
+        message.textContent = "Creating account...";
+
+        try {
+          const { data, error } = await sb.auth.signUp({
+            email: emailInput.value.trim(),
+            password: passwordInput.value
+          });
+
+          if (error) {
+            message.textContent = error.message;
+            return;
+          }
+
+          if (data && data.session) {
+            localStorage.removeItem("ecoPortionGuest");
+            await EcoCloud.pullForUser(data.session.user.id);
+            window.location.href = "index.html";
+          } else {
+            message.textContent = "Account created! Check your email to confirm, then sign in.";
+          }
+        } catch (err) {
+          console.error("Sign up error:", err);
+          message.textContent = "Sign up failed: " + (err.message || err);
+        }
+      });
+
+      // 3. Continue as Guest
+      guestBtn.addEventListener("click", () => {
+        EcoCloud.clearAppData();
+        localStorage.setItem("ecoPortionGuest", "1");
+        window.location.href = "index.html";
+      });
+    })();
+  </script>
+
+  <footer>
+        <p>EcoPortion - Helping schools make smarter food decisions.<br> <br><a class="about-us" href="about.html">About us</a></p>
+    </footer>
+</body>
+</html>

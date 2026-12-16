@@ -1,0 +1,48 @@
+// server.js: run the EcoPortion demo locally.  Start it with:  node server.js
+// Open http://localhost:3000  (needs Node 18 or newer, no npm install)
+
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+// Load GEMINI_API_KEY from a local .env file (never commit this file)
+try {
+  fs.readFileSync(path.join(__dirname, ".env"), "utf8").split(/\r?\n/).forEach((line) => {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, "");
+  });
+} catch {}
+
+const forecast = require("./api/forecast.js");
+const TYPES = {
+  ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png",
+  ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json", ".jpg": "image/jpeg"
+};
+
+http.createServer((req, res) => {
+  const url = new URL(req.url, "http://localhost");
+
+  if (url.pathname === "/api/forecast") {
+    let raw = "";
+    req.on("data", (chunk) => { raw += chunk; });
+    req.on("end", () => {
+      try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
+      res.status = (code) => { res.statusCode = code; return res; };
+      res.json = (obj) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(obj)); };
+      forecast(req, res);
+    });
+    return;
+  }
+
+  const name = url.pathname === "/" ? "/index.html" : decodeURIComponent(url.pathname);
+  const file = path.join(__dirname, name);
+  if (!file.startsWith(__dirname) || name.startsWith("/api") || name.includes(".env")) {
+    res.statusCode = 403;
+    return res.end("Forbidden");
+  }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.statusCode = 404; return res.end("Not found"); }
+    res.setHeader("Content-Type", TYPES[path.extname(file)] || "application/octet-stream");
+    res.end(data);
+  });
+}).listen(3000, () => console.log("EcoPortion running at http://localhost:3000"));
