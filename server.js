@@ -13,7 +13,10 @@ try {
   });
 } catch {}
 
-const forecast = require("./api/forecast.js");
+let forecastHandler = null;
+try {
+  forecastHandler = require("./api/forecast.js");
+} catch {}
 const TYPES = {
   ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png",
   ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json", ".jpg": "image/jpeg"
@@ -22,14 +25,60 @@ const TYPES = {
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
 
+  if (url.pathname === "/api/config") {
+    res.setHeader("Content-Type", "application/json");
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const publishableKey = process.env.SUPABASE_PUBLISHABLE_KEY;
+    if (!supabaseUrl || !publishableKey) {
+      res.statusCode = 500;
+      return res.end(JSON.stringify({ error: "Missing Supabase config" }));
+    }
+    res.statusCode = 200;
+    return res.end(JSON.stringify({ url: supabaseUrl, publishableKey }));
+  }
+
   if (url.pathname === "/api/forecast") {
     let raw = "";
     req.on("data", (chunk) => { raw += chunk; });
-    req.on("end", () => {
-      try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
-      res.status = (code) => { res.statusCode = code; return res; };
-      res.json = (obj) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(obj)); };
-      forecast(req, res);
+    req.on("end", async () => {
+      res.setHeader("Content-Type", "application/json");
+      if (typeof forecastHandler === "function") {
+        let parsedBody = {};
+        try { parsedBody = raw ? JSON.parse(raw) : {}; } catch { parsedBody = {}; }
+        req.body = parsedBody;
+        res.status = (code) => { res.statusCode = code; return res; };
+        res.json = (obj) => { res.end(JSON.stringify(obj)); };
+        return forecastHandler(req, res);
+      }
+
+      const apiKey = process.env.GEMINI_API_KEY;
+      if (!apiKey) {
+        res.statusCode = 500;
+        return res.end(JSON.stringify({ error: "Server is missing GEMINI_API_KEY" }));
+      }
+
+      let body = {};
+      try { body = raw ? JSON.parse(raw) : {}; } catch { body = {}; }
+      const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+
+      try {
+        const apiResponse = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts: [{ text: JSON.stringify(body) }] }]
+            })
+          }
+        );
+        const data = await apiResponse.json().catch(() => ({}));
+        res.statusCode = apiResponse.ok ? 200 : 502;
+        return res.end(JSON.stringify(data));
+      } catch {
+        res.statusCode = 502;
+        return res.end(JSON.stringify({ error: "Could not get a forecast" }));
+      }
     });
     return;
   }

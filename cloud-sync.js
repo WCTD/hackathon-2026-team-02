@@ -1,11 +1,8 @@
 (function () {
-  const SUPABASE_URL = "https://toejojfqqfzrtxooducd.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_aa3PRAN1hgipfxHW75a0wQ_I-_q-GZu";
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
   const isAppKey = (k) => k && !k.startsWith("sb-") && k !== "ecoPortionGuest";
   let isRestoring = false;
   let syncTimer = null;
+  let sb = null;
 
   function getAppSnapshot() {
     const out = {};
@@ -26,6 +23,8 @@
   }
 
   async function pullForUser(userId) {
+    await ready;
+    if (!sb) return;
     const { data: row, error } = await sb
       .from("user_data")
       .select("data")
@@ -51,7 +50,8 @@
   }
 
   async function pushNow() {
-    if (localStorage.getItem("ecoPortionGuest") === "1") return;
+    await ready;
+    if (!sb || localStorage.getItem("ecoPortionGuest") === "1") return;
     const { data } = await sb.auth.getSession();
     const user = data && data.session && data.session.user;
     if (!user) return;
@@ -70,7 +70,6 @@
     syncTimer = setTimeout(pushNow, 250);
   }
 
-  // Automatically sync whenever your app saves or removes data
   const origSet = Storage.prototype.setItem;
   const origRemove = Storage.prototype.removeItem;
   Storage.prototype.setItem = function (k, v) {
@@ -82,5 +81,25 @@
     if (this === localStorage && isAppKey(k)) scheduleSync();
   };
 
-  window.EcoCloud = { sb, clearAppData, pullForUser, pushNow };
+  const ready = (async () => {
+    try {
+      const res = await fetch("/api/config");
+      if (!res.ok) return null;
+      const cfg = await res.json();
+      if (!cfg.url || !cfg.publishableKey || !window.supabase) return null;
+      sb = window.supabase.createClient(cfg.url, cfg.publishableKey);
+      return sb;
+    } catch (err) {
+      console.error("Config load error:", err);
+      return null;
+    }
+  })();
+
+  window.EcoCloud = {
+    get sb() { return sb; },
+    ready,
+    clearAppData,
+    pullForUser,
+    pushNow
+  };
 })();

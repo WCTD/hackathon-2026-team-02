@@ -71,10 +71,13 @@
     logoutBtn.addEventListener("click", async () => {
       logoutBtn.disabled = true;
       try {
+        const sb = window.EcoCloud && (await window.EcoCloud.ready);
         await EcoCloud.pushNow();
         EcoCloud.clearAppData();
         localStorage.removeItem("ecoPortionGuest");
-        await EcoCloud.sb.auth.signOut();
+        if (sb) {
+          await sb.auth.signOut();
+        }
       } catch (err) {
         console.error("Sign out error:", err);
       }
